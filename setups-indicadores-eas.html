@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indicadores e setups mais usados em EAs: guia para robôs em MQL5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@600;700;800&display=swap">
+<style>
+:root{--v:#5B21FF;--p:#B320FF;--m:#FF2D8F;--o:#FF9A1F;--c:#00B8D4;--g:#00A88F;--r:#E5342A;--ink:#0B0A2A;--paper:#FFFDF8;--tint:#F1ECFF;--mute:#4B4A6B;--line:#DAD3F5;
+--d:'Sora',system-ui,sans-serif;--b:'DM Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;font:18px/1.65 var(--b);color:var(--ink);background:var(--paper)}
+:focus-visible{outline:3px solid var(--o);outline-offset:3px}
+.shell{display:grid;grid-template-columns:280px minmax(0,1fr);gap:48px;padding:0 3vw}
+nav{position:sticky;top:0;align-self:start;padding:36px 0;height:100vh;overflow:auto}
+nav b{font:800 18px var(--d);display:block;margin-bottom:16px;line-height:1.3}
+nav a{display:block;text-decoration:none;color:var(--mute);padding:7px 0 7px 14px;border-left:3px solid var(--line);font-size:15.5px}
+nav a:hover,nav a.on{color:var(--v);border-color:var(--m);background:var(--tint);font-weight:700}
+main{padding:32px 0 80px;min-width:0}
+header{position:relative;overflow:hidden;color:#fff;padding:52px 48px;border-radius:30px;background:linear-gradient(130deg,#4B14F0 0%,#A41BFF 40%,#FF2D8F 78%,#FF9A1F 100%)}
+header:after{content:"";position:absolute;right:-90px;top:-90px;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.14)}
+.eb{display:inline-block;font:700 13px var(--d);letter-spacing:.14em;text-transform:uppercase;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);padding:7px 14px;border-radius:99px;margin-bottom:16px}
+h1{font:800 clamp(34px,5vw,58px)/1.04 var(--d);letter-spacing:-.03em;margin:0 0 14px;max-width:19em;position:relative}
+header p{font-size:20px;max-width:46em;margin:0 0 22px;color:#FFF3FA;position:relative}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;position:relative}
+.kpis div{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:18px;padding:14px 18px}
+.kpis b{display:block;font:800 25px var(--d)}.kpis span{font-size:14.5px;color:#FFF3FA}
+section{padding:60px 0 6px;margin-top:40px;border-top:4px solid var(--tint)}
+.kick{font:700 13px var(--d);letter-spacing:.14em;text-transform:uppercase;color:var(--m);margin:0 0 8px}
+h2{font:800 clamp(28px,3.4vw,42px)/1.1 var(--d);letter-spacing:-.025em;margin:0 0 10px}
+h3{font:700 22px var(--d);margin:34px 0 8px}h4{font:700 18px var(--d);margin:0 0 6px}
+.sub{color:var(--mute);font-size:19px;max-width:62em;margin:0 0 26px}p{max-width:75em}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:#fff;border:2px solid var(--line);border-radius:22px;padding:24px;border-top:8px solid var(--v)}
+.card:nth-child(2n){border-top-color:var(--m)}.card:nth-child(3n){border-top-color:var(--o)}
+.card p,.card li{font-size:16.5px;margin:0 0 8px}.card ul{margin:6px 0 0;padding-left:20px}
+.big{font:800 28px var(--d);background:linear-gradient(90deg,var(--v),var(--m));-webkit-background-clip:text;background-clip:text;color:transparent;display:block}
+.note{background:#FFF0D1;border-left:6px solid var(--o);border-radius:0 16px 16px 0;padding:14px 20px;margin:20px 0;font-size:16.5px;max-width:82em}
+.note.v{background:var(--tint);border-color:var(--v)}.note.r{background:#FFE3E0;border-color:var(--r)}.note.g{background:#D9F5EE;border-color:var(--g)}
+.tw{overflow-x:auto;border:2px solid var(--line);border-radius:18px;background:#fff;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:16px;min-width:760px}
+th{text-align:left;padding:12px 16px;background:var(--ink);color:#fff;font:700 15px var(--d)}td{padding:11px 16px;border-top:1px solid var(--line);vertical-align:top}
+.ok{color:var(--g);font-weight:700}.no{color:var(--r);font-weight:700}.na{color:#999}
+.fig{background:#fff;border:2px solid var(--line);border-radius:24px;padding:22px;margin:20px 0;box-shadow:0 14px 40px rgba(91,33,255,.08)}
+.fig svg{width:100%;height:auto;display:block}.fig h4{font:800 22px var(--d)}.cap{color:var(--mute);font-size:16px;margin:0 0 10px;max-width:80em}
+.lg{display:flex;gap:16px;flex-wrap:wrap;font-size:14.5px;color:var(--mute);margin:0 0 8px}.lg i{display:inline-block;width:20px;height:4px;margin-right:6px;vertical-align:middle;border-radius:2px}.lg em{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;font-style:normal;border-radius:3px}
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--line);border-radius:16px;overflow:hidden;margin-top:14px}
+.rules div{background:#fff;padding:12px 16px;font-size:15.5px}.rules b{display:block;color:var(--m);font:700 14px var(--d);margin-bottom:2px}
+.tool{background:linear-gradient(135deg,#F1ECFF,#FFE9F4);border-radius:24px;padding:26px;margin:20px 0}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:16px}
+.ctl label{display:block;font:700 14.5px var(--d)}.ctl input[type=range]{width:100%;accent-color:var(--m)}
+select,input[type=number]{font:500 16px var(--mono);padding:9px 10px;border:2px solid var(--v);border-radius:10px;background:#fff;width:100%}
+button.pb,.btn{font:700 15px var(--d);padding:10px 18px;border-radius:99px;border:2px solid var(--v);background:#fff;color:var(--v);cursor:pointer}
+button.pb:hover,button.pb.on,.btn{background:var(--v);color:#fff}
+.stat{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0 0}.stat div{background:#fff;border-radius:14px;padding:10px 16px;font-size:15.5px;border:2px solid var(--line)}.stat b{font:800 22px var(--d);display:block;color:var(--v)}
+.chk{list-style:none;padding:0;margin:0;background:#fff;border:2px solid var(--line);border-radius:18px;overflow:hidden}
+.chk li{padding:13px 16px 13px 48px;border-top:1px solid var(--line);position:relative}.chk li:first-child{border:0}
+.chk input{position:absolute;left:16px;top:17px;width:18px;height:18px;accent-color:var(--v)}.chk input:checked+label{color:var(--mute);text-decoration:line-through}
+.cond{list-style:none;margin:10px 0 0;padding:0;font-size:16px}.cond li{padding:7px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:30px 1fr}
+.pre{background:#0B0A2A;color:#E8E6FF;border-radius:18px;padding:20px 22px;overflow:auto;font:500 13.5px/1.6 var(--mono);max-height:620px;white-space:pre;tab-size:3}
+.cp{margin:10px 0}
+code{font:500 .9em var(--mono);background:var(--tint);padding:1px 6px;border-radius:6px}
+details{background:#fff;border:2px solid var(--line);border-radius:16px;margin:10px 0}summary{cursor:pointer;padding:14px 20px;font:700 17px var(--d)}details>div{padding:0 20px 16px}
+footer{margin-top:60px;padding-top:20px;border-top:4px solid var(--tint);font-size:15px;color:var(--mute);max-width:90em}
+.ctlbar{position:sticky;top:0;z-index:5;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 18px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:16px 0;font-size:15.5px}
+.ctlbar label{display:flex;gap:7px;align-items:center;cursor:pointer}.ctlbar input{width:18px;height:18px;accent-color:var(--v)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}.setup{margin-bottom:20px}
+.tag{display:inline-block;font:700 12.5px var(--d);padding:3px 10px;border-radius:99px;background:var(--tint);color:var(--v);margin:0 6px 6px 0}
+.menu-btn,.nav-bg{display:none}
+@media(max-width:900px){.shell{display:block;padding:0 16px}header{padding:34px 22px;border-radius:22px}.g2,.g3,.g4,.rules,.kpis{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}
+button.menu-btn{display:flex;position:fixed;top:12px;right:12px;z-index:40;width:48px;height:48px;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#fff;border:2px solid var(--v);border-radius:12px;box-shadow:0 4px 14px rgba(0,40,70,.25);cursor:pointer}
+.menu-btn i{display:block;width:22px;height:3px;background:var(--ink);border-radius:2px;transition:transform .25s,opacity .2s}
+.menu-btn.open i:nth-child(1){transform:translateY(9px) rotate(45deg)}.menu-btn.open i:nth-child(2){opacity:0}.menu-btn.open i:nth-child(3){transform:translateY(-9px) rotate(-45deg)}
+nav{position:fixed;top:0;right:0;z-index:30;width:min(84vw,330px);height:100%;height:100dvh;padding:76px 22px 30px;background:#fff;box-shadow:-8px 0 30px rgba(0,40,70,.25);transform:translateX(105%);visibility:hidden;transition:transform .25s,visibility 0s .25s}
+nav.open{transform:none;visibility:visible;transition:transform .25s}nav a{padding:12px 0 12px 14px}
+.nav-bg{display:block;position:fixed;inset:0;z-index:25;background:rgba(5,25,35,.5);opacity:0;pointer-events:none;transition:opacity .25s}.nav-bg.open{opacity:1;pointer-events:auto}
+body.noscroll{overflow:hidden}main{padding-top:56px}.ctlbar{top:60px}}
+@media print{nav,.menu-btn,.nav-bg,.ctlbar{display:none}.shell{display:block}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+textarea{font:500 16px var(--mono);padding:9px 10px;border:2px solid var(--v);border-radius:10px;background:#fff;width:100%;height:110px}
+.scr{max-height:340px;overflow:auto}
+.q{background:#fff;border:2px solid var(--line);border-radius:20px;padding:20px 22px;margin:14px 0}.q b{display:block;margin-bottom:8px;font:700 18px var(--b)}
+.q button{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;font:500 16.5px var(--b);cursor:pointer}
+.q button:hover{border-color:var(--v)}.q button.c{background:#D5F5EE;border-color:var(--g)}.q button.w{background:#FFE3E0;border-color:var(--r)}
+.q p{margin:8px 0 0;font-size:16px;color:var(--mute)}
+
+.cta-top{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin:0 0 20px;padding:22px 28px;border-radius:20px;color:#fff;background:linear-gradient(120deg,#5B21FF 0%,#B320FF 35%,#FF2D8F 70%,#FF9A1F 100%);box-shadow:0 14px 40px rgba(91,33,255,.35)}
+.cta-top:before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:ctaShine 3.6s infinite}
+@keyframes ctaShine{0%{left:-60%}60%,100%{left:130%}}
+.cta-top div{position:relative;max-width:60ch}
+.cta-top b{display:block;font:800 clamp(20px,2.4vw,28px)/1.2 var(--serif);margin-bottom:4px}
+.cta-top span{font-size:16.5px;color:#FFF3FA}
+.cta-btn{position:relative;display:inline-flex;align-items:center;gap:10px;background:#FFE400;color:#2A1500;text-decoration:none;font:800 18px/1 var(--sans);padding:17px 28px;border-radius:999px;box-shadow:0 0 0 0 rgba(255,228,0,.8),0 10px 24px rgba(0,0,0,.3);animation:ctaPulse 2s infinite;transition:transform .2s}
+.cta-btn:hover{transform:translateY(-3px) scale(1.04);color:#2A1500}
+.cta-btn i{font-style:normal;font-size:22px}
+@keyframes ctaPulse{70%{box-shadow:0 0 0 16px rgba(255,228,0,0),0 10px 24px rgba(0,0,0,.3)}100%{box-shadow:0 0 0 0 rgba(255,228,0,0),0 10px 24px rgba(0,0,0,.3)}}
+@media(max-width:900px){.cta-top{padding:20px 18px;margin-top:44px}.cta-btn{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.cta-top:before,.cta-btn{animation:none}}
+@media print{.cta-top{display:none}}
+
+</style>
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button><div class="nav-bg" id="navBg"></div>
+<div class="shell">
+<nav id="menu" aria-label="Seções">
+<b>ESTUDOS</b>
+<a href="https://jmelo2023.github.io/mercado/">HOME</a>
+<a href="https://jmelo2023.github.io/mercado/laboratorio.html">LABORATÓRIO</a>
+<a href="https://jmelo2023.github.io/mercado/educacao-renda-variavel.html">EDUCAÇÃO</a>
+<a href="https://jmelo2023.github.io/mercado/macd-bollinger-atr.html">INDICADORES</a>
+<a href="https://jmelo2023.github.io/mercado/daytrade.html">DAY TRADE</a>
+
+<b>Indicadores e setups em EAs</b><a href="#arq">1. Anatomia de um EA</a><a href="#ind">2. Indicadores no código</a><a href="#macd">3. MACD a fundo</a><a href="#setups">4. Nove setups</a><a href="#matriz">5. Matriz de indicadores</a><a href="#atlas">6. Setups nos dados</a><a href="#mql">7. MQL5 e modelo de EA</a><a href="#valid">8. Validação</a><a href="#refs">9. Fontes</a></nav>
+<main>
+<header><span class="eb">Guia para robôs · MQL5 · B3</span>
+<h1>Indicadores e setups que mais aparecem nos EAs</h1>
+<p>Como seis indicadores viram gatilho, filtro, stop ou contexto dentro de um Expert Advisor, uma seção completa sobre o MACD (leitura, estratégias, parâmetros e código), os nove arquétipos de setup mais recorrentes, a avaliação de cada um nos dados do seu atlas e um modelo de EA em MQL5 para adaptar.</p>
+<div class="kpis"><div><b>6 indicadores</b><span>MA, Bollinger, MACD, RSI, ADX, ATR</span></div><div><b>9 arquétipos</b><span>com falha típica e teste</span></div><div><b>5 casos</b><span>do atlas, condições auditadas</span></div><div><b>1 modelo</b><span>EA em MQL5 para netting</span></div></div></header>
+
+<section id="arq"><p class="kick">Arquitetura</p><h2>Anatomia de um EA</h2>
+<p class="sub">Um robô é uma cadeia de decisões. Misturar tudo em uma única condição gigante torna impossível saber o que está funcionando.</p>
+<div class="g4">
+<div class="card"><h4>1. Dados</h4><p>Barras fechadas, sessão, rolagem de contrato, custos.</p></div>
+<div class="card"><h4>2. Indicadores</h4><p>Handles criados uma vez, buffers lidos por barra.</p></div>
+<div class="card"><h4>3. Regime e filtros</h4><p>Tendência, lateral ou compressão; horário, spread e volatilidade.</p></div>
+<div class="card"><h4>4. Gatilho</h4><p>Um evento objetivo e único que dispara a ordem.</p></div>
+<div class="card"><h4>5. Execução</h4><p>Ordem a mercado ou limite, stop e alvo em múltiplos do tick.</p></div>
+<div class="card"><h4>6. Risco</h4><p>Volume pelo risco em reais, limite diário, máximo de operações.</p></div>
+<div class="card"><h4>7. Saídas</h4><p>Stop, alvo, trailing e zeragem no fim da janela.</p></div>
+<div class="card"><h4>8. Registro</h4><p>Log por operação: setup, preço planejado e executado.</p></div></div>
+<div class="note v"><b>Regra de desenho: um gatilho, um filtro de regime, um contexto.</b> Cada condição nova reduz o número de operações e aumenta o risco de ajuste excessivo ao passado. Empilhar RSI, MACD e Bollinger raramente cria confirmações independentes, porque todos derivam do mesmo preço.</div>
+<div class="tw"><table><thead><tr><th>Papel</th><th>Pergunta</th><th>Ferramentas mais usadas</th></tr></thead><tbody>
+<tr><td><b>Tendência</b></td><td>Para que lado está o mercado?</td><td>Médias móveis, inclinação, preço contra a média</td></tr><tr><td><b>Momento</b></td><td>O impulso está acelerando ou perdendo força?</td><td>MACD, RSI</td></tr>
+<tr><td><b>Força da tendência</b></td><td>Há tendência, ou é lateral?</td><td>ADX (não indica direção)</td></tr><tr><td><b>Volatilidade</b></td><td>Está comprimido ou expandido? Quanto andar?</td><td>Bollinger (BandWidth), ATR</td></tr>
+<tr><td><b>Estrutura</b></td><td>Onde estão topo, fundo e faixa?</td><td>Máxima e mínima de n barras, pivôs</td></tr></tbody></table></div></section>
+
+<section id="ind"><p class="kick">Indicadores</p><h2>Como cada indicador entra no código</h2>
+<p class="sub">Em MQL5, cada indicador é um handle criado no OnInit e lido com CopyBuffer. O índice 1 do array em série é o último candle fechado.</p>
+<div class="tw"><table style="min-width:1080px"><thead><tr><th>Indicador</th><th>Parâmetros comuns</th><th>Handle e buffers</th><th>Uso típico no EA</th><th>Armadilha</th></tr></thead><tbody>
+<tr><td><b>Média móvel</b><br>SMA, EMA, MA9</td><td>9, 20, 50, 200</td><td><code>iMA(sym, tf, per, 0, MODE_SMA, PRICE_CLOSE)</code><br>buffer 0</td><td>Direção (preço × média, inclinação), cruzamento, pullback</td><td>Atraso e whipsaw em lateral</td></tr>
+<tr><td><b>Bandas de Bollinger</b></td><td>20 · 2</td><td><code>iBands(sym, tf, per, 0, dev, PRICE_CLOSE)</code><br>0 média · 1 superior · 2 inferior</td><td>BandWidth para squeeze, reversão à média, contexto de expansão</td><td>Tocar a banda não é sinal; tendência anda na banda</td></tr>
+<tr><td><b>MACD</b></td><td>12 · 26 · 9</td><td><code>iMACD(sym, tf, f, s, sig, PRICE_CLOSE)</code><br>0 linha · 1 sinal (histograma = 0 − 1)</td><td>Filtro direcional (acima ou abaixo de zero), cruzamento, divergência</td><td>MACD, sinal e histograma não são três confirmações</td></tr>
+<tr><td><b>RSI</b></td><td>14 (ou 2 a 5 em reversão curta)</td><td><code>iRSI(sym, tf, per, PRICE_CLOSE)</code><br>buffer 0</td><td>Reversão com filtro de tendência, força acima ou abaixo de 50</td><td>Sobrecompra persiste em tendência forte</td></tr>
+<tr><td><b>ADX</b></td><td>14 · limiar 20 a 25</td><td><code>iADX(sym, tf, per)</code><br>0 ADX · 1 +DI · 2 −DI</td><td>Filtro de regime: acima, tendência; abaixo, lateral</td><td>Mede força, não direção; atrasa; limiar a calibrar</td></tr>
+<tr><td><b>ATR</b></td><td>14 · k = 1,5 a 3</td><td><code>iATR(sym, tf, per)</code><br>buffer 0</td><td>Stop, tamanho da posição, avanço mínimo, trailing, filtro de volatilidade</td><td>O ATR do MetaTrader usa média simples; o de Wilder, não</td></tr></tbody></table></div>
+<div class="note r"><b>Mesmo nome, outro número:</b> se a pesquisa ou o gráfico usam o ATR de Wilder e o robô lê o <code>iATR</code> do MetaTrader, o stop real não é o testado. Escolha uma versão e use a mesma em pesquisa, backtest e produção.</div></section>
+
+<section id="macd"><p class="kick">Indicador em profundidade</p><h2>MACD a fundo: leitura, estratégias e código</h2>
+<p class="sub">Síntese dos materiais da LiteFinance e da HMarkets, com gráficos calculados aqui, ferramentas interativas, uma avaliação crítica e a tradução para MQL5. Os preços dos gráficos são sintéticos; o MACD é calculado de verdade.</p>
+<div class="g3">
+<div class="card"><h4>No robô, o MACD faz três trabalhos</h4><ul><li><b>Filtro de direção:</b> acima ou abaixo de zero.</li><li><b>Gatilho:</b> cruzamento com a linha de sinal.</li><li><b>Medida de divergência:</b> comparar picos do preço e do indicador.</li></ul></div>
+<div class="card"><h4>O que o código lê</h4><p>Dois buffers do <code>iMACD</code>: 0 (linha) e 1 (sinal). O histograma não é buffer: é <code>buffer0 − buffer1</code>.</p></div>
+<div class="card"><h4>Três confirmações que não são três</h4><p>Linha, sinal e histograma derivam do mesmo fechamento. O histograma cruzar zero é exatamente o MACD cruzar o sinal.</p></div></div>
+
+<h3>Anatomia e cálculo</h3>
+<div class="tw"><table><thead><tr><th>Etapa</th><th>Conta</th><th>Observação</th></tr></thead><tbody>
+<tr><td>EMA de n períodos</td><td><code>EMA(t) = fechamento × k + EMA(t−1) × (1 − k)</code>, com <code>k = 2 ÷ (n + 1)</code></td><td>Para n = 12, k ≈ 0,154; para n = 26, k ≈ 0,074</td></tr>
+<tr><td>Linha MACD</td><td><code>EMA(12) − EMA(26)</code></td><td>Acima de zero, a média rápida está acima da lenta</td></tr>
+<tr><td>Linha de sinal</td><td>Média de 9 períodos da linha MACD</td><td>Exponencial ou simples, conforme a plataforma</td></tr>
+<tr><td>Histograma</td><td><code>MACD − sinal</code></td><td>Cruza zero quando as linhas se cruzam</td></tr></tbody></table></div>
+<div class="note r"><b>Sinal simples ou exponencial:</b> o LiteFinance descreve a linha de sinal como média simples, e a HMarkets, como exponencial. Na ajuda do MetaTrader 4 ela é uma média simples, e o TradingView permite escolher. Se a sua pesquisa usou um tipo e o robô lê o outro, os cruzamentos mudam de lugar. Veja o trecho de MQL5 mais abaixo.</div>
+<div class="tool"><h4 style="margin-top:0">Calculadora passo a passo</h4><div class="ctl"><label>Preços de fechamento (separados por vírgula ou linha)<textarea id="mcl"></textarea></label>
+<div><label>Rápida<input id="mcf" type="number" value="12" min="2"></label><label style="margin-top:8px">Lenta<input id="mcs" type="number" value="26" min="3"></label></div>
+<div><label>Sinal<input id="mcg" type="number" value="9" min="1"></label><label style="margin-top:8px">Tipo do sinal<select id="mct"><option value="ema">Exponencial</option><option value="sma">Simples</option></select></label></div></div>
+<button class="btn" id="mcb" type="button">Calcular</button><div class="stat" id="mcst"></div>
+<div class="fig" style="margin-top:16px"><div id="mcch"></div></div><div class="tw scr"><table id="mctb" style="min-width:640px"></table></div></div>
+
+<h3>Como ler: cruzamentos e linha zero</h3>
+<p>Dois eventos diferentes: o <b>cruzamento</b> (MACD cruza o sinal, mudança do momento) e a <b>passagem pela linha zero</b> (as médias se igualam, confirmando a direção). Ambas as fontes tratam o cruzamento como sinal frequente, porém atrasado, e a linha zero como sinal mais estável.</p>
+<div class="lg"><span><i style="background:#0B1F24"></i>Candles</span><span><i style="background:#00A88F"></i>Linha MACD</span><span><i style="background:#E5342A"></i>Sinal</span><span><em style="background:#00A88F"></em>Histograma subindo (positivo)</span><span><em style="background:#7FD9CD"></em>Histograma caindo (positivo)</span><span><em style="background:#E5342A"></em>Histograma caindo (negativo)</span><span><em style="background:#F5A29B"></em>Histograma subindo (negativo)</span></div>
+<div class="fig"><h4>Cruzamentos acima e abaixo da linha zero</h4><div id="m-cx"></div></div>
+<h3>O histograma: aceleração e perda de força</h3>
+<p>A <b>posição</b> em relação ao zero mostra o lado dominante e a <b>inclinação</b> das barras mostra se o equilíbrio de forças está mudando. Barras menores que a anterior, ainda do mesmo lado, indicam desaceleração.</p>
+<div class="fig"><h4>Pico do histograma e perda de força</h4><div id="m-hs"></div></div>
+<h3>O “beijo” (kiss): continuação, não reversão</h3>
+<p>Conceito da HMarkets. Quando MACD e sinal se aproximam, quase se tocam e voltam a se afastar na direção original, o cruzamento não ocorre. A fonte lê isso como <b>continuação</b>.</p>
+<div class="fig"><h4>Beijo de alta em uma tendência</h4><div id="m-ks"></div></div>
+<h3>Divergências</h3>
+<div class="tw"><table><thead><tr><th>Tipo</th><th>Preço</th><th>MACD</th><th>O que sugere</th></tr></thead><tbody>
+<tr><td><b>Clássica de baixa</b></td><td>Nova máxima</td><td>Máxima menor</td><td>Possível reversão para baixo</td></tr><tr><td><b>Clássica de alta</b></td><td>Nova mínima</td><td>Mínima menos profunda</td><td>Possível reversão para cima</td></tr>
+<tr><td><b>Oculta de alta</b></td><td>Mínima mais alta</td><td>Mínima mais baixa</td><td>Continuação da alta</td></tr><tr><td><b>Oculta de baixa</b></td><td>Máxima mais baixa</td><td>Máxima mais alta</td><td>Continuação da baixa</td></tr>
+<tr><td><b>Alargada</b></td><td>Extremos quase iguais</td><td>Extremos diferentes</td><td>Aparece em movimento lateral; a fonte a associa à continuação</td></tr></tbody></table></div>
+<div class="fig"><h4>Divergência clássica de baixa (topo)</h4><div id="m-d1"></div></div>
+<div class="fig"><h4>Divergência oculta de alta, lida pelo histograma (continuação)</h4><div id="m-d2"></div></div>
+<div class="note v"><b>Divergência sem olhar o futuro:</b> um pivô só existe depois das barras de confirmação à direita. No robô, uma divergência calculada com o pivô antes disso usa informação que ainda não existia, e o backtest sai melhor do que a realidade.</div>
+
+<h3>As quatro estratégias descritas e o que um EA precisa especificar</h3>
+<div class="g2">
+<div class="card"><h4>1. Cruzamento com histograma</h4><p><b>Compra:</b> MACD cruza o sinal para cima e o histograma fica positivo. Venda: o inverso. Stop além do extremo local; saída pelo indicador ou alvo de 1 a 2 vezes o stop.</p></div>
+<div class="card"><h4>2. Divergência</h4><p>Preço faz extremo novo e o MACD (linha ou histograma) não confirma. Entrada quando o histograma muda de lado. Stop além do extremo e alvo de cerca de 2 vezes o stop.</p></div>
+<div class="card"><h4>3. Extremos do histograma</h4><p>Venda quando o histograma atinge valores altos e aparece uma barra menor que a anterior. Compra no espelho. Saída quando o histograma voltar na direção oposta.</p></div>
+<div class="card"><h4>4. Filtro de tempo gráfico superior</h4><p>Histograma positivo um ou dois tempos gráficos acima: só compras. Negativo: só vendas.</p></div></div>
+<p>A série abaixo alterna trechos laterais e de tendência. As entradas seguem a estratégia 1 e as saídas, a regra do histograma encolhendo (estratégia 3), com stop na mínima das últimas 8 barras. É um <b>experimento ilustrativo com dados inventados</b> para ver a diferença entre regimes, não para estimar desempenho.</p>
+<div class="fig"><h4>Operações simuladas por cruzamento, em três regimes</h4><p class="cap">A faixa verde marca o trecho de tendência. As demais são laterais. Círculos: entradas; quadrados: saídas.</p><div id="m-bt"></div><div class="tw"><table id="m-btt" style="min-width:600px"></table></div></div>
+<div class="note r" id="m-btn"></div>
+<p>Filtro de tempo gráfico superior (estratégia 4): a faixa sob o preço mostra o sinal do histograma em um tempo gráfico 4 vezes maior. Verde permite só compras; vermelho, só vendas. Cruzamentos contra a faixa aparecem como losangos âmbar: são os que o filtro descartaria.</p>
+<div class="fig"><h4>Cruzamentos aceitos e descartados pelo filtro</h4><div id="m-mt"></div></div>
+
+<h3>Parâmetros por tempo gráfico</h3>
+<div class="tw"><table><thead><tr><th>Tempo gráfico</th><th>Parâmetros sugeridos (LiteFinance)</th><th>Comentário</th></tr></thead><tbody>
+<tr><td>Diário, 4 horas, 1 hora, 30 min</td><td>12, 26, 9</td><td>Padrão da maioria das plataformas</td></tr><tr><td>5 e 15 minutos</td><td>21, 31, 1</td><td>Sinal de período 1</td></tr><tr><td>1 minuto</td><td>13, 21, 1 · 21, 34, 1 · 31, 144, 1</td><td>Da mais sensível para a menos sensível</td></tr></tbody></table></div>
+<div class="note"><b>Observação analítica:</b> com sinal de período 1, a linha de sinal é igual à própria linha MACD e o histograma fica zerado. Nessas configurações não existe cruzamento MACD × sinal: sobra a linha MACD e sua relação com o zero. A HMarkets acrescenta o princípio geral: mercados mais voláteis pedem médias mais curtas.</div>
+<div class="tool"><h4 style="margin-top:0">Laboratório de parâmetros</h4><div class="ctl"><label>Série<select id="mls"><option value="0">Tendência de alta com correções</option><option value="1">Lateral</option><option value="2">Topo e reversão</option></select></label>
+<label>Rápida: <span id="mlfv">12</span><input id="mlf" type="range" min="3" max="40" value="12"></label><label>Lenta: <span id="mlsv">26</span><input id="mll" type="range" min="6" max="80" value="26"></label><label>Sinal: <span id="mlgv">9</span><input id="mlg" type="range" min="1" max="20" value="9"></label>
+<label>Tipo do sinal<select id="mlt"><option value="ema">Exponencial</option><option value="sma">Simples</option></select></label></div>
+<div class="chips" id="mlp"></div><div class="fig"><div id="mlch"></div></div><div class="stat" id="mlst"></div></div>
+<p>Quantos cruzamentos cada configuração gera, em dois trechos de 200 barras (lateral e tendência):</p>
+<div class="fig"><div id="mpc"></div><div class="tw"><table id="mptb" style="min-width:640px"></table></div></div>
+
+<h3>Limites e avaliação crítica</h3>
+<div class="g2"><div class="card"><h4>Limites que as fontes reconhecem</h4><ul><li><b>Atraso:</b> linha zero e cruzamentos confirmam depois que o movimento começou.</li><li><b>Falsos sinais em lateral.</b></li><li><b>Tempos curtos:</b> a eficácia cai; o LiteFinance sugere o MACD como filtro de ferramentas mais rápidas.</li><li><b>Momento, não valor:</b> extremos nem sempre antecedem reversões.</li></ul></div>
+<div class="card"><h4>Boas práticas combinadas</h4><ul><li>Identificar o regime antes do sinal (ADX, BandWidth).</li><li>Combinar com ferramentas de funções diferentes.</li><li>Confirmar em tempo gráfico superior.</li><li>Definir stop e alvo antes da entrada.</li></ul></div></div>
+<div class="tw"><table><thead><tr><th>Afirmação das fontes</th><th>Fonte</th><th>Avaliação</th></tr></thead><tbody>
+<tr><td>Divergências preveem reversões “com alta exatidão”</td><td>LiteFinance</td><td>Sem dados que sustentem; os exemplos são escolhidos depois do fato, e divergências podem persistir.</td></tr>
+<tr><td>O MACD foi desenvolvido para gráficos de 1 hora</td><td>LiteFinance</td><td>A HMarkets exemplifica com médias de 12 e 26 dias em gráfico diário.</td></tr>
+<tr><td>“Cruz dourada” seria o cruzamento das linhas do MACD</td><td>LiteFinance (FAQ)</td><td>Impreciso: o termo costuma designar o cruzamento entre médias móveis do preço (como 50 e 200).</td></tr>
+<tr><td>Cruzamento “confirma reversão” e “beijo é continuação”</td><td>HMarkets</td><td>Regras úteis de leitura, sem estatística de acerto. Teste no seu ativo e tempo gráfico.</td></tr></tbody></table></div>
+<div class="note r"><b>Contexto das fontes:</b> ambas vêm de corretoras de câmbio e CFD. São bom material didático, mas não pesquisa independente.</div>
+
+<h3>O MACD em MQL5</h3>
+<p>Tradução das regras acima para código. Lembre que o índice 1 é o último candle fechado, o 2 é o anterior e o 0 está em formação.</p>
+<div class="note"><b>Aviso:</b> trechos didáticos escritos aqui, <b>não compilados nem testados</b>. Compile e valide no Strategy Tester.</div>
+<pre class="pre" style="max-height:none">// 1) Leitura (buffers do iMACD: 0 = linha, 1 = sinal)
+int hMACD = iMACD(_Symbol, PERIOD_M5, 12, 26, 9, PRICE_CLOSE);
+double mac[], sig[];
+ArraySetAsSeries(mac,true); ArraySetAsSeries(sig,true);
+if(CopyBuffer(hMACD,0,0,120,mac)&lt;120 || CopyBuffer(hMACD,1,0,120,sig)&lt;120) return;
+
+// 2) Eventos no candle fechado
+bool CruzouAlta()   { return mac[1]&gt;sig[1] &amp;&amp; mac[2]&lt;=sig[2]; }  // histograma passou a positivo
+bool CruzouBaixa()  { return mac[1]&lt;sig[1] &amp;&amp; mac[2]&gt;=sig[2]; }
+bool AcimaDeZero()  { return mac[1] &gt; 0; }
+double Hist(int i)  { return mac[i]-sig[i]; }
+bool HistEncolhendo(){ return Hist(1)&gt;0 &amp;&amp; Hist(1)&lt;Hist(2) &amp;&amp; Hist(2)&lt;Hist(3); }  // positivo e perdendo força
+
+// 3) Se a pesquisa usou sinal EXPONENCIAL e o indicador entrega sinal SIMPLES,
+//    recalcule o sinal a partir do buffer 0 (use n grande para o aquecimento).
+double SinalEMA(const double &amp;m[], int periodo, int n, int shift)
+{
+   double k = 2.0/(periodo+1), s = m[n-1];          // semente: valor mais antigo
+   for(int i=n-2; i&gt;=shift; i--) s = m[i]*k + s*(1-k);
+   return s;                                         // sinal no candle 'shift'
+}
+
+// 4) Divergência com pivôs CONFIRMADOS: o pivô de topo no candle i só vale
+//    depois que as m barras à direita (índices menores) já fecharam.
+bool PivoTopo(const MqlRates &amp;r[], int i, int m)
+{
+   for(int k=1;k&lt;=m;k++)
+      if(r[i].high &lt;= r[i-k].high || r[i].high &lt;= r[i+k].high) return false;
+   return true;
+}
+bool DivergenciaBaixa(const MqlRates &amp;r[], const double &amp;m[], int janela, int conf)
+{
+   int p2=-1, p1=-1;                                 // p2 mais recente, p1 anterior
+   for(int i=conf+1; i&lt;janela &amp;&amp; p1&lt;0; i++)
+      if(PivoTopo(r,i,conf)) { if(p2&lt;0) p2=i; else p1=i; }
+   if(p1&lt;0) return false;
+   return r[p2].high &gt; r[p1].high &amp;&amp; m[p2] &lt; m[p1];  // preço mais alto, MACD mais baixo
+}</pre>
+<div class="tw"><table><thead><tr><th>Cuidado de implementação</th><th>Por quê</th></tr></thead><tbody>
+<tr><td>Avaliar o candle fechado (índice 1)</td><td>O cruzamento no candle em formação aparece e some a cada tick</td></tr>
+<tr><td>Aquecimento das médias</td><td>As EMAs começam no primeiro valor; os primeiros cruzamentos são artefato</td></tr>
+<tr><td>Mesmo tipo de sinal na pesquisa e no robô</td><td>Simples e exponencial dão cruzamentos diferentes</td></tr>
+<tr><td>Escala do MACD</td><td>Está na unidade do preço: limiares fixos não valem entre ativos nem entre tempos gráficos</td></tr>
+<tr><td>Rolagem do contrato</td><td>O salto na junção da série contínua cria cruzamentos falsos</td></tr></tbody></table></div>
+
+<h3>Quiz de fixação</h3><div id="mqz"></div><div class="stat"><div><b id="mqs">0/6</b>acertos</div></div>
+<div class="note v"><b>Fontes do MACD:</b> <a href="https://www.litefinance.org/pt/blog/for-beginners/melhores-indicadores-para-forex/macd-indicador/">LiteFinance</a> (lido integralmente) · <a href="https://hmarkets.com/pt/learn-to-trade/learning-hub/macd/">HMarkets</a> (lido na versão em inglês) · <a href="https://www.metatrader4.com/pt/trading-platform/help/analytics/tech_indicators/macd">ajuda do MetaTrader 4</a> · <a href="https://www.tradingview.com/support/solutions/43000502344-moving-average-convergence-divergence-macd-indicator/">suporte do TradingView</a>. Conteúdo reescrito com palavras próprias; gráficos e experimentos sintéticos.</div></section>
+
+<section id="setups"><p class="kick">Os setups</p><h2>Nove arquétipos recorrentes</h2>
+<p class="sub">Não existe ranking oficial de popularidade. Estes são os padrões que mais se repetem em códigos, tutoriais e bibliotecas de EAs. Que um setup seja comum não significa que ele tenha vantagem.</p>
+<div class="chips" id="chips"></div><div id="setupsList"></div>
+<div class="g2"><div class="card"><h4>Portões, não setups</h4><p>Condições que decidem se o robô pode operar, e não quando entra:</p><ul><li>Janela de horário e zeragem no fim do dia.</li><li>Spread máximo e liquidez mínima.</li><li>Calendário de eventos (payroll, CPI, FOMC, Copom).</li><li>ATR mínimo e máximo.</li><li>Limite de perda diária e de operações.</li><li>Dias de rolagem do contrato.</li></ul></div>
+<div class="card" style="border-top-color:#E5342A"><h4>Alto risco: evite como método</h4><ul><li><b>Martingale:</b> dobrar após perdas transforma muitas pequenas vitórias em uma perda que quebra a conta.</li><li><b>Grid sem stop:</b> a curva de backtest fica bonita até o movimento que não volta.</li><li><b>Média de preço contra a posição:</b> aumenta o tamanho justamente quando a hipótese falha.</li><li><b>Tirar o stop:</b> o risco deixa de ser conhecido.</li></ul></div></div></section>
+
+<section id="matriz"><p class="kick">Cruzamento</p><h2>Matriz de indicadores por setup</h2>
+<p class="sub">G: gatilho · F: filtro · S: stop ou saída · C: contexto. Mostra quantos papéis cada indicador acumula em cada setup.</p>
+<div class="tw"><table id="tmat" style="min-width:820px"></table></div></section>
+
+<section id="atlas"><p class="kick">Dados</p><h2>Os setups nos dados do seu atlas</h2>
+<p class="sub">Cinco casos sintéticos de 150 barras. Decisão no fechamento da barra 100 e entrada na abertura da 101. Stop estrutural: extremo das barras 95 a 100 com folga de 10 pontos. Alvo de 2R. As condições de cada setup são avaliadas com os dados, e o que não se cumpre aparece como tal.</p>
+<div class="ctlbar"><label><input type="checkbox" id="hideOut"> Ocultar desfecho</label></div>
+<div id="atl"></div>
+<h3>Resumo dos cinco casos</h3><div class="tw"><table id="tatl" style="min-width:900px"></table></div>
+<div class="note v"><b>Auditoria do atlas:</b> entradas, stops e resultados impressos no HTML original coincidem com os cálculos feitos a partir do CSV. Um ponto a corrigir no método: o setup 1 pede o percentil 20 do BandWidth de 100 observações, mas, com 150 barras e 19 de aquecimento das bandas, só existem 80 valores válidos antes da barra 99. A página usa essas 80.</div></section>
+
+<section id="mql"><p class="kick">Implementação</p><h2>Boas práticas e modelo de EA em MQL5</h2>
+<div class="g4">
+<div class="card"><h4>Candle fechado</h4><p>Leia o índice 1 e avalie uma vez por barra nova. Sinal no candle em formação muda de valor a cada tick.</p></div>
+<div class="card"><h4>Handles e buffers</h4><p>Crie no OnInit, libere no OnDeinit, cheque o retorno de CopyBuffer e use ArraySetAsSeries.</p></div>
+<div class="card"><h4>Netting na B3</h4><p>Uma posição por símbolo. Use PositionSelect e evite somar posição por engano.</p></div>
+<div class="card"><h4>Tick e volume</h4><p>Stops em múltiplos do tick (WIN: 5 pontos). Volume = risco ÷ (stop em ticks × valor do tick).</p></div>
+<div class="card"><h4>Horário do servidor</h4><p><code>TimeCurrent</code> é horário do servidor, não da B3. Confira o fuso antes de definir janela e zeragem.</p></div>
+<div class="card"><h4>Limites</h4><p>Perda diária, número de operações e spread máximo, verificados antes de cada ordem.</p></div>
+<div class="card"><h4>ATR</h4><p>O <code>iATR</code> usa média simples do TR. Se a pesquisa usa Wilder, converta ou replique.</p></div>
+<div class="card"><h4>Rastreio</h4><p>Magic number único por EA e comentário com o setup para auditar o histórico.</p></div></div>
+<h3>Modelo de EA com três setups</h3>
+<div class="note"><b>Aviso:</b> este código é um modelo didático escrito aqui e <b>não foi compilado nem testado</b> neste ambiente. Compile no MetaEditor, corrija o que a sua versão exigir e rode no Strategy Tester com custos e tick real antes de qualquer uso. Não é recomendação de operar.</div>
+<div class="cp"><button class="pb" id="cpb" type="button">Copiar código</button></div>
+<pre class="pre" id="code">//+------------------------------------------------------------------+
+//| EA_Setups_Base.mq5 - modelo didático (não é recomendação)         |
+//| Conta NETTING (B3): uma posição por símbolo.                      |
+//| Sinais lidos no candle FECHADO (índice 1) e avaliados uma vez     |
+//| por barra nova. Compile e teste no Strategy Tester antes de usar. |
+//+------------------------------------------------------------------+
+#include &lt;Trade/Trade.mqh&gt;
+
+enum ENUM_SETUP
+{
+   SETUP_SQUEEZE_ROMPIMENTO,   // Bollinger squeeze + rompimento + MACD
+   SETUP_PULLBACK_MEDIA,       // Pullback na média a favor da tendência
+   SETUP_BB_REVERSAO           // Reversão à média em lateral (ADX baixo)
+};
+
+input ENUM_SETUP      InpSetup        = SETUP_SQUEEZE_ROMPIMENTO;
+input ENUM_TIMEFRAMES InpTF           = PERIOD_M5;
+input long            InpMagic        = 20261121;
+input double          InpRiscoReais   = 60.0;   // risco por operação (R$)
+input int             InpAtrPeriodo   = 14;
+input double          InpAtrStopMult  = 1.5;    // stop = k x ATR
+input double          InpAlvoR        = 2.0;    // alvo em múltiplos do risco
+input int             InpBBPeriodo    = 20;
+input double          InpBBDesvio     = 2.0;
+input int             InpMACDRapida   = 12;
+input int             InpMACDLenta    = 26;
+input int             InpMACDSinal    = 9;
+input int             InpMAPeriodo    = 20;
+input int             InpADXPeriodo   = 14;
+input double          InpADXMin       = 20.0;   // abaixo = lateral; acima = tendência
+input int             InpIniHora      = 9;      // janela em horário do SERVIDOR
+input int             InpIniMin       = 30;
+input int             InpFimHora      = 17;
+input int             InpFimMin       = 0;
+input int             InpMaxOpsDia    = 3;
+input double          InpPerdaMaxDia  = 150.0;  // R$
+input int             InpMaxSpreadTk  = 3;      // spread máximo em ticks
+
+CTrade   trade;
+int      hBB, hMACD, hATR, hMA, hADX;
+datetime ultimaBarra = 0;
+double   bbM[], bbU[], bbL[], mcD[], mcS[], atr[], ma[], adx[];
+MqlRates rt[];
+const int N = 110;
+
+//+------------------------------------------------------------------+
+int OnInit()
+{
+   trade.SetExpertMagicNumber(InpMagic);
+   trade.SetDeviationInPoints(10);
+   hBB   = iBands(_Symbol, InpTF, InpBBPeriodo, 0, InpBBDesvio, PRICE_CLOSE);
+   hMACD = iMACD(_Symbol, InpTF, InpMACDRapida, InpMACDLenta, InpMACDSinal, PRICE_CLOSE);
+   hATR  = iATR(_Symbol, InpTF, InpAtrPeriodo);           // ATR do MT5: média simples do TR
+   hMA   = iMA(_Symbol, InpTF, InpMAPeriodo, 0, MODE_SMA, PRICE_CLOSE);
+   hADX  = iADX(_Symbol, InpTF, InpADXPeriodo);
+   if(hBB==INVALID_HANDLE || hMACD==INVALID_HANDLE || hATR==INVALID_HANDLE ||
+      hMA==INVALID_HANDLE || hADX==INVALID_HANDLE)
+   {
+      Print(&quot;Falha ao criar indicadores: &quot;, GetLastError());
+      return INIT_FAILED;
+   }
+   return INIT_SUCCEEDED;
+}
+
+void OnDeinit(const int reason)
+{
+   IndicatorRelease(hBB);  IndicatorRelease(hMACD); IndicatorRelease(hATR);
+   IndicatorRelease(hMA);  IndicatorRelease(hADX);
+}
+
+//+------------------------------------------------------------------+
+//| Índice 1 = último candle fechado; 2 = anterior; 0 = em formação.  |
+//+------------------------------------------------------------------+
+bool Carregar()
+{
+   ArraySetAsSeries(bbM,true); ArraySetAsSeries(bbU,true); ArraySetAsSeries(bbL,true);
+   ArraySetAsSeries(mcD,true); ArraySetAsSeries(mcS,true); ArraySetAsSeries(atr,true);
+   ArraySetAsSeries(ma,true);  ArraySetAsSeries(adx,true); ArraySetAsSeries(rt,true);
+   if(CopyBuffer(hBB,0,0,N,bbM)&lt;N || CopyBuffer(hBB,1,0,N,bbU)&lt;N || CopyBuffer(hBB,2,0,N,bbL)&lt;N) return false;
+   if(CopyBuffer(hMACD,0,0,N,mcD)&lt;N || CopyBuffer(hMACD,1,0,N,mcS)&lt;N) return false;
+   if(CopyBuffer(hATR,0,0,N,atr)&lt;N || CopyBuffer(hMA,0,0,N,ma)&lt;N || CopyBuffer(hADX,0,0,N,adx)&lt;N) return false;
+   if(CopyRates(_Symbol,InpTF,0,N,rt)&lt;N) return false;
+   return true;
+}
+
+bool NaJanela()
+{
+   MqlDateTime t; TimeToStruct(TimeCurrent(),t);
+   int m = t.hour*60 + t.min;
+   return (m &gt;= InpIniHora*60+InpIniMin &amp;&amp; m &lt; InpFimHora*60+InpFimMin);
+}
+
+void ResumoDia(double &amp;lucro, int &amp;ops)
+{
+   lucro=0; ops=0;
+   MqlDateTime d; TimeToStruct(TimeCurrent(),d);
+   d.hour=0; d.min=0; d.sec=0;
+   if(!HistorySelect(StructToTime(d),TimeCurrent())) return;
+   for(int i=0;i&lt;HistoryDealsTotal();i++)
+   {
+      ulong tk = HistoryDealGetTicket(i);
+      if(HistoryDealGetInteger(tk,DEAL_MAGIC)!=InpMagic) continue;
+      if(HistoryDealGetString(tk,DEAL_SYMBOL)!=_Symbol) continue;
+      if(HistoryDealGetInteger(tk,DEAL_ENTRY)==DEAL_ENTRY_IN) ops++;
+      lucro += HistoryDealGetDouble(tk,DEAL_PROFIT) + HistoryDealGetDouble(tk,DEAL_COMMISSION)
+             + HistoryDealGetDouble(tk,DEAL_SWAP);
+   }
+}
+
+//+------------------------------------------------------------------+
+//| Setups: devolvem +1 (compra), -1 (venda) ou 0.                    |
+//+------------------------------------------------------------------+
+int SinalSqueeze()
+{
+   double bw2 = (bbU[2]-bbL[2])/bbM[2];
+   int menores = 0;
+   for(int i=3;i&lt;103;i++)
+      if((bbU[i]-bbL[i])/bbM[i] &lt; bw2) menores++;
+   if(menores &gt; 20) return 0;                       // acima do percentil 20
+   double maxH = rt[2].high, minL = rt[2].low;
+   for(int i=3;i&lt;=7;i++){ maxH=MathMax(maxH,rt[i].high); minL=MathMin(minL,rt[i].low); }
+   double c = rt[1].close, a = atr[1];
+   if(c&gt;maxH &amp;&amp; c-maxH&gt;=0.5*a &amp;&amp; mcD[1]&gt;mcS[1] &amp;&amp; mcD[1]&gt;0) return  1;
+   if(c&lt;minL &amp;&amp; minL-c&gt;=0.5*a &amp;&amp; mcD[1]&lt;mcS[1] &amp;&amp; mcD[1]&lt;0) return -1;
+   return 0;
+}
+
+int SinalPullback()
+{
+   if(adx[1] &lt; InpADXMin) return 0;
+   double h1 = mcD[1]-mcS[1], h2 = mcD[2]-mcS[2];
+   if(ma[1]&gt;ma[6] &amp;&amp; mcD[1]&gt;0 &amp;&amp; rt[2].low&lt;=ma[2]  &amp;&amp; rt[1].close&gt;rt[2].high &amp;&amp; h1&gt;h2) return  1;
+   if(ma[1]&lt;ma[6] &amp;&amp; mcD[1]&lt;0 &amp;&amp; rt[2].high&gt;=ma[2] &amp;&amp; rt[1].close&lt;rt[2].low  &amp;&amp; h1&lt;h2) return -1;
+   return 0;
+}
+
+int SinalReversaoBB()
+{
+   if(adx[1] &gt;= InpADXMin) return 0;                // só em mercado sem tendência
+   if(rt[2].close&lt;bbL[2] &amp;&amp; rt[1].close&gt;bbL[1] &amp;&amp; rt[1].close&gt;rt[1].open) return  1;
+   if(rt[2].close&gt;bbU[2] &amp;&amp; rt[1].close&lt;bbU[1] &amp;&amp; rt[1].close&lt;rt[1].open) return -1;
+   return 0;
+}
+
+//+------------------------------------------------------------------+
+void Enviar(int lado)
+{
+   double tick = SymbolInfoDouble(_Symbol,SYMBOL_TRADE_TICK_SIZE);
+   double tv   = SymbolInfoDouble(_Symbol,SYMBOL_TRADE_TICK_VALUE);
+   double ask  = SymbolInfoDouble(_Symbol,SYMBOL_ASK);
+   double bid  = SymbolInfoDouble(_Symbol,SYMBOL_BID);
+   int    dg   = (int)SymbolInfoInteger(_Symbol,SYMBOL_DIGITS);
+   if(tick&lt;=0 || tv&lt;=0) return;
+   if((ask-bid)/tick &gt; InpMaxSpreadTk) return;
+
+   double dist = MathCeil(InpAtrStopMult*atr[1]/tick)*tick;     // stop em múltiplo do tick
+   double perdaPorLote = dist/tick*tv;
+   double passo = SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_STEP);
+   double vmin  = SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MIN);
+   double vmax  = SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MAX);
+   double vol   = MathFloor(InpRiscoReais/perdaPorLote/passo)*passo;
+   if(vol &lt; vmin) return;                                       // o risco não comporta o mínimo
+   vol = MathMin(vol,vmax);
+
+   double e = (lado&gt;0 ? ask : bid);
+   double sl = e - lado*dist;
+   double tp = e + lado*InpAlvoR*dist;
+   sl = NormalizeDouble(MathRound(sl/tick)*tick,dg);
+   tp = NormalizeDouble(MathRound(tp/tick)*tick,dg);
+   if(lado&gt;0) trade.Buy (vol,_Symbol,0,sl,tp,&quot;setup&quot;);
+   else       trade.Sell(vol,_Symbol,0,sl,tp,&quot;setup&quot;);
+}
+
+//+------------------------------------------------------------------+
+void OnTick()
+{
+   datetime t0 = iTime(_Symbol,InpTF,0);
+   if(t0 == ultimaBarra) return;                    // só uma avaliação por barra nova
+   ultimaBarra = t0;
+
+   if(PositionSelect(_Symbol))                      // netting: já existe posição
+   {
+      if(PositionGetInteger(POSITION_MAGIC)==InpMagic &amp;&amp; !NaJanela())
+         trade.PositionClose(_Symbol);              // zeragem ao fim da janela
+      return;
+   }
+   if(!NaJanela() || !Carregar()) return;
+
+   double lucro; int ops;
+   ResumoDia(lucro,ops);
+   if(ops&gt;=InpMaxOpsDia || lucro&lt;=-InpPerdaMaxDia) return;
+
+   int s = 0;
+   switch(InpSetup)
+   {
+      case SETUP_SQUEEZE_ROMPIMENTO: s = SinalSqueeze();     break;
+      case SETUP_PULLBACK_MEDIA:     s = SinalPullback();    break;
+      case SETUP_BB_REVERSAO:        s = SinalReversaoBB();  break;
+   }
+   if(s != 0) Enviar(s);
+}
+</pre></section>
+
+<section id="valid"><p class="kick">Validação</p><h2>Do backtest bonito ao robô confiável</h2>
+<div class="g3">
+<div class="card"><h4>Custos e execução</h4><p>Teste com tick real, taxas, spread e slippage. Quando stop e alvo ocorrem na mesma barra, assuma o stop primeiro.</p></div>
+<div class="card"><h4>Otimização com cuidado</h4><p>Escolher o melhor ponto de uma grade é ajustar ao passado. Prefira regiões em que os parâmetros vizinhos também funcionam.</p></div>
+<div class="card"><h4>Fora da amostra</h4><p>Reserve um período que o ajuste nunca viu, em ordem cronológica. Refaça com <i>walk-forward</i>.</p></div>
+<div class="card"><h4>Robustez</h4><p>Aumente custos, atrase a entrada em uma barra, mude horários e embaralhe a ordem das operações (Monte Carlo).</p></div>
+<div class="card"><h4>Rolagem de contrato</h4><p>Séries contínuas têm salto na junção. Evite abrir posição nos candles da rolagem e documente o ajuste.</p></div>
+<div class="card"><h4>Conta demo</h4><p>Compare ordens simuladas e executadas. Só então considere risco real, com tamanho mínimo.</p></div></div>
+<div class="tw"><table><thead><tr><th>Sinal de alerta</th><th>O que investigar</th></tr></thead><tbody>
+<tr><td>Curva de capital quase reta</td><td>Ajuste excessivo, custos ausentes ou uso de informação futura</td></tr><tr><td>Poucas operações</td><td>Resultado sem significância estatística</td></tr>
+<tr><td>Parâmetro ótimo isolado, com vizinhos ruins</td><td>Ponta de otimização, e não regra robusta</td></tr><tr><td>Só funciona com spread e slippage zero</td><td>Vantagem menor que o custo de operar</td></tr>
+<tr><td>Ganhos concentrados em poucos dias</td><td>Dependência de eventos raros</td></tr></tbody></table></div>
+<h3>Checklist antes de ligar o robô</h3><ul class="chk" id="ck"></ul></section>
+
+<section id="refs"><p class="kick">Fontes</p><h2>Fontes e limites</h2>
+<div class="g2"><div class="card"><h4>Documentação MQL5</h4><ul>
+<li><a href="https://www.mql5.com/en/docs/indicators/iatr">iATR</a> · <a href="https://www.mql5.com/en/docs/indicators/ibands">iBands</a> · <a href="https://www.mql5.com/en/docs/indicators/imacd">iMACD</a></li>
+<li><a href="https://www.mql5.com/en/docs/indicators/ima">iMA</a> · <a href="https://www.mql5.com/en/docs/indicators/irsi">iRSI</a> · <a href="https://www.mql5.com/en/docs/indicators/iadx">iADX</a></li>
+<li><a href="https://www.mql5.com/en/docs/series/copybuffer">CopyBuffer</a> · <a href="https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade">CTrade</a></li>
+<li><a href="https://mql5.com/en/forum/302705">Fórum MQL5: ATR com média simples</a></li></ul></div>
+<div class="card"><h4>Base conceitual</h4><ul><li><a href="https://www.bollingerbands.com/bollinger-band-rules">John Bollinger: regras</a></li><li><a href="https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/macd">Fidelity: MACD</a> · <a href="https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/atr">ATR</a></li><li><a href="https://b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/futuro-mini-de-ibovespa.htm">B3: Futuro Mini de Ibovespa</a></li><li>Seus dossiês e CSVs enviados (atlas e casos sintéticos).</li></ul>
+<p style="margin-top:12px"><b>Limites:</b> os arquétipos são uma curadoria descritiva, sem ranking estatístico. Não foram testados em dados reais.</p></div></div>
+</br>
+<aside class="cta-top"><div><b>Quer dominar este conteúdo na prática?</b><span>Aprenda renda variável do zero à automação: ações, opções, ETF, BDR, FII e mini contratos de índice e dólar.</span></div><a class="cta-btn" href="educacao-renda-variavel.html" target="_blank">Conheça o roteiro de aprendizado <i>→</i></a></aside>
+<footer>Material educacional, sem recomendação de compra ou venda. Os preços dos casos são sintéticos e o código MQL5 é um modelo não compilado aqui. Robôs operam sem supervisão e podem causar perdas rápidas, inclusive acima do capital planejado. Confira contrato, horários, custos e regras de risco na B3 e na sua corretora.</footer></section>
+
+</main></div>
+<script>
+const $=id=>document.getElementById(id);
+const ema=(a,n,k)=>{k=k||2/(n+1);const o=[a[0]];for(let i=1;i<a.length;i++)o.push(a[i]*k+o[i-1]*(1-k));return o};
+const sma=(a,n)=>a.map((_,i)=>i<n-1?null:a.slice(i-n+1,i+1).reduce((x,y)=>x+y,0)/n);
+const fmt=(n,d)=>n.toLocaleString("pt-BR",{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
+const mkB=rows=>rows.map(r=>({o:r[0],h:r[1],l:r[2],c:r[3]}));
+const pctRank=(a,x)=>a.filter(v=>v<x).length/a.length;
+function IND(B,P){P=Object.assign({bb:20,k:2,f:12,s:26,g:9,atr:14},P||{});
+ const C=B.map(b=>b.c),H=B.map(b=>b.h),L=B.map(b=>b.l),O=B.map(b=>b.o);
+ const m=sma(C,P.bb),sd=C.map((_,i)=>i<P.bb-1?null:Math.sqrt(C.slice(i-P.bb+1,i+1).reduce((x,y)=>x+(y-m[i])**2,0)/P.bb));
+ const up=m.map((v,i)=>v==null?null:v+P.k*sd[i]),lo=m.map((v,i)=>v==null?null:v-P.k*sd[i]),bw=m.map((v,i)=>v==null?null:(up[i]-lo[i])/v*100);
+ const e26=ema(C,P.s),mc=ema(C,P.f).map((v,i)=>v-e26[i]),sg=P.t=="sma"?sma(mc,P.g).map((v,i)=>v==null?mc[i]:v):ema(mc,P.g),hs=mc.map((v,i)=>v-sg[i]);
+ const tr=C.map((_,i)=>i?Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(C[i-1]-L[i])):H[i]-L[i]);
+ return{O,H,L,C,m,sd,up,lo,bw,mc,sg,hs,tr,atr:ema(tr,P.atr,1/P.atr),atrS:sma(tr,P.atr),e9:ema(C,9),n:C.length}}
+function sim(D,dec,lado,dist,R){const en=D.O[dec+1],st=en-lado*dist,tg=en+lado*R*dist;
+ for(let i=dec+1;i<D.n;i++){const hs=lado>0?D.L[i]<=st:D.H[i]>=st,ht=lado>0?D.H[i]>=tg:D.L[i]<=tg;
+  if(hs)return{en,st,tg,res:-dist,why:"stop",k:i};if(ht)return{en,st,tg,res:R*dist,why:"alvo",k:i}}
+ return{en,st,tg,res:(D.C[D.n-1]-en)*lado,why:"fim da série",k:D.n-1}}
+const TICK=5,PT=0.2;
+const ceilTick=x=>Math.ceil(x/TICK-1e-9)*TICK;
+
+const cut=(D,k)=>{const r={};for(const q in D)r[q]=Array.isArray(D[q])?D[q].slice(k):D[q];r.n=D.n-k;return r};
+/* ---------- gráfico multipainel ---------- */
+function chart(D,o){const a=o.a,b=o.b,n=b-a+1,x0=66,pw=924,st=pw/n,X=i=>x0+(i-a+.5)*st,hide=o.hide==null?b:Math.min(o.hide,b);
+ const pan=o.panels||[];const vis=(arr,i)=>i<=hide?arr[i]:null;
+ let vals=[];for(let i=a;i<=b;i++){vals.push(D.H[i],D.L[i]);if(o.bb&&D.up[i]!=null)vals.push(D.up[i],D.lo[i])}(o.lv||[]).forEach(l=>vals.push(l.v));
+ const mn=Math.min(...vals),mx=Math.max(...vals),Y=v=>66+(mx-v)/(mx-mn)*214;let g="",top=340;
+ for(let k=0;k<=3;k++){const v=mn+(mx-mn)*k/3;g+=`<line x1="${x0}" x2="994" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEE9FB"/><text x="${x0-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="#4B4A6B">${fmt(v,o.dec||0)}</text>`}
+ const P=(arr,f)=>{let d="",s=0;for(let i=a;i<=hide;i++){if(arr[i]==null)continue;d+=(s?"L":"M")+X(i).toFixed(1)+" "+f(arr[i]).toFixed(1)+" ";s=1}return d};
+ if(o.bb){let u="",l="";for(let i=a;i<=hide;i++)if(D.up[i]!=null){u+=(u?"L":"M")+X(i).toFixed(1)+" "+Y(D.up[i]).toFixed(1);l=`L${X(i).toFixed(1)} ${Y(D.lo[i]).toFixed(1)}`+l}
+  g+=`<path d="${u}${l}Z" fill="#1565E0" opacity=".08"/><path d="${P(D.up,Y)}" fill="none" stroke="#1565E0" stroke-width="1.4"/><path d="${P(D.lo,Y)}" fill="none" stroke="#1565E0" stroke-width="1.4"/><path d="${P(D.m,Y)}" fill="none" stroke="#1565E0" stroke-width="1.3" stroke-dasharray="5 4"/>`}
+ for(let i=a;i<=hide;i++){const u=D.C[i]>=D.O[i],c=u?"#00A88F":"#E5342A";g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${Y(D.H[i])}" y2="${Y(D.L[i])}" stroke="${c}" stroke-width="1.2"/><rect x="${X(i)-st*.3}" y="${Y(Math.max(D.O[i],D.C[i]))}" width="${st*.6}" height="${Math.max(1.4,Math.abs(Y(D.O[i])-Y(D.C[i])))}" fill="${c}"/>`}
+ if(o.e9)g+=`<path d="${P(D.e9,Y)}" fill="none" stroke="#FF9A1F" stroke-width="2.2"/>`;
+ (o.zn||[]).forEach(z=>{g+=`<rect x="${X(z.a)-st/2}" y="16" width="${(z.b-z.a+1)*st}" height="${top-28}" fill="${z.c}" opacity=".09"/>`});
+ (o.ln||[]).filter(l=>l.p=="p").forEach(l=>{g+=`<line x1="${X(l.a[0])}" y1="${Y(l.a[1])}" x2="${X(l.b[0])}" y2="${Y(l.b[1])}" stroke="${l.c||"#FF2D8F"}" stroke-width="2.6" stroke-dasharray="7 5"/>`});
+ if(o.strip)o.strip.forEach((c,i)=>{if(i>=a&&i<=b)g+=`<rect x="${X(i)-st/2}" y="${top-26}" width="${st}" height="11" fill="${c}"/>`});
+ (o.lv||[]).forEach(l=>{const xs=X(l.from==null?a:l.from);g+=`<line x1="${xs}" x2="994" y1="${Y(l.v)}" y2="${Y(l.v)}" stroke="${l.c}" stroke-width="1.8" ${l.dash?'stroke-dasharray="7 5"':""}/><text x="990" y="${Y(l.v)+(l.p=="d"?15:-5)}" text-anchor="end" font-size="12.5" font-weight="700" fill="${l.c}">${l.l} ${fmt(l.v,o.dec||0)}</text>`});
+ if(o.dc!=null)g+=`<line x1="${X(o.dc)}" x2="${X(o.dc)}" y1="16" y2="${top-12}" stroke="#5B21FF" stroke-width="1.4" stroke-dasharray="4 4"/><text x="${X(o.dc)+5}" y="28" font-size="12.5" font-weight="700" fill="#5B21FF">decisão</text>`;
+ for(let i=a;i<=b;i++)if((i-a)%10==0)g+=`<line x1="${X(i)-st/2}" x2="${X(i)-st/2}" y1="16" y2="${top-12}" stroke="#F3F0FC"/>`;
+ const col={buy:"#00A88F",sell:"#E5342A",avoid:"#F59E0B",info:"#1565E0"};
+ (o.mk||[]).forEach((m,q)=>{const i=m.i,tp=m.t=="sell"||m.top,sk=o.mk.slice(0,q).filter(z=>Math.abs(z.i-i)<=2&&((z.t=="sell"||!!z.top)==tp)).length*26,y=tp?Y(D.H[i])-24-sk:Y(D.L[i])+24+sk,x=X(i);if(i>hide)return;
+  g+=`<line x1="${x}" x2="${x}" y1="${tp?Y(D.H[i])-3:Y(D.L[i])+3}" y2="${y}" stroke="${col[m.t]}" stroke-width="1.5"/>`;
+  g+=m.t=="avoid"?`<rect x="${x-10}" y="${y-10}" width="20" height="20" fill="${col.avoid}" transform="rotate(45 ${x} ${y})"/>`:m.t=="info"?`<rect x="${x-11}" y="${y-11}" width="22" height="22" rx="3" fill="${col.info}"/>`:`<circle cx="${x}" cy="${y}" r="12" fill="${col[m.t]}"/>`;
+  g+=`<text x="${x}" y="${y+5}" font-size="14" font-weight="700" text-anchor="middle" fill="${m.t=="avoid"?"#0B0A2A":"#fff"}">${m.n||q+1}</text>`});
+ pan.forEach((p,k)=>{const t=top+k*156,h=110;let s="";const rg=[];for(let i=a;i<=b;i++)rg.push(i);
+  if(p=="macd"){const all=[];for(let i=a;i<=b;i++)all.push(D.mc[i],D.sg[i],D.hs[i]);const lo=Math.min(...all),hi=Math.max(...all),YM=v=>t+(hi-v)/(hi-lo)*h;
+   s+=`<text x="${x0}" y="${t-8}" font-size="12.5" font-weight="700" fill="#4B4A6B">MACD (${o.lm||"12, 26, 9"})</text><line x1="${x0}" x2="994" y1="${YM(0)}" y2="${YM(0)}" stroke="#B9B0E8"/><text x="${x0-6}" y="${YM(0)+4}" font-size="12" text-anchor="end" fill="#4B4A6B">0</text>`;
+   for(let i=a;i<=hide;i++){const v=D.hs[i],pv=i>a?D.hs[i-1]:v,c=v>=0?(v>=pv?"#00A88F":"#7FD9CD"):(v<=pv?"#E5342A":"#F5A29B");s+=`<rect x="${X(i)-st*.32}" y="${Math.min(YM(0),YM(v))}" width="${st*.64}" height="${Math.max(.6,Math.abs(YM(v)-YM(0)))}" fill="${c}"/>`}
+   s+=`<path d="${P(D.mc,YM)}" fill="none" stroke="#00A88F" stroke-width="2"/><path d="${P(D.sg,YM)}" fill="none" stroke="#E5342A" stroke-width="2"/>`;
+   (o.ln||[]).filter(l=>l.p=="m").forEach(l=>{s+=`<line x1="${X(l.a[0])}" y1="${YM(l.a[1])}" x2="${X(l.b[0])}" y2="${YM(l.b[1])}" stroke="${l.c||"#FF2D8F"}" stroke-width="2.6" stroke-dasharray="7 5"/>`});
+   (o.xm||[]).forEach(e=>{if(e.i<a||e.i>hide)return;const x=X(e.i),y=YM(D.mc[e.i]);s+=e.t=="zu"||e.t=="zd"?`<circle cx="${x}" cy="${y}" r="5.5" fill="#fff" stroke="#0B0A2A" stroke-width="2"/>`:`<path d="${e.t=="up"?`M${x} ${y-3}l-6 -11h12z`:`M${x} ${y+3}l-6 11h12z`}" fill="${e.t=="up"?"#00A88F":"#E5342A"}"/>`})}
+  if(p=="atr"){const A=[];for(let i=a;i<=b;i++){A.push(D.atr[i]);if(o.atrB)A.push(D.atrS[i]||D.atr[i])}const lo=0,hi=Math.max(...A)*1.12,YA=v=>t+(hi-v)/(hi-lo)*h;
+   s+=`<text x="${x0}" y="${t-8}" font-size="12.5" font-weight="700" fill="#4B4A6B">ATR (14) em pontos${o.atrB?" · Wilder (laranja) × média simples (violeta)":""}</text>`;for(let k2=0;k2<=2;k2++){const v=hi*k2/2;s+=`<line x1="${x0}" x2="994" y1="${YA(v)}" y2="${YA(v)}" stroke="#EEE9FB"/><text x="${x0-6}" y="${YA(v)+4}" font-size="12" text-anchor="end" fill="#4B4A6B">${fmt(v)}</text>`}
+   s+=`<path d="${P(D.atr,YA)}" fill="none" stroke="#FF9A1F" stroke-width="2.4"/>`;if(o.atrB)s+=`<path d="${P(D.atrS,YA)}" fill="none" stroke="#5B21FF" stroke-width="2" stroke-dasharray="6 4"/>`}
+  if(p=="bw"){const A=[];for(let i=a;i<=b;i++)if(D.bw[i]!=null)A.push(D.bw[i]);const hi=Math.max(...A)*1.1,YB=v=>t+(hi-v)/hi*h;
+   s+=`<text x="${x0}" y="${t-8}" font-size="12.5" font-weight="700" fill="#4B4A6B">BandWidth (%)${o.bwp!=null?" · linha tracejada: percentil 20 das barras anteriores":""}</text>`;for(let k2=0;k2<=2;k2++){const v=hi*k2/2;s+=`<line x1="${x0}" x2="994" y1="${YB(v)}" y2="${YB(v)}" stroke="#EEE9FB"/><text x="${x0-6}" y="${YB(v)+4}" font-size="12" text-anchor="end" fill="#4B4A6B">${fmt(v,2)}</text>`}
+   s+=`<path d="${P(D.bw,YB)}" fill="none" stroke="#FF2D8F" stroke-width="2.4"/>`;if(o.bwp!=null)s+=`<line x1="${x0}" x2="994" y1="${YB(o.bwp)}" y2="${YB(o.bwp)}" stroke="#5B21FF" stroke-width="1.6" stroke-dasharray="6 4"/>`}
+  g+=s});
+ const H2=top+pan.length*156+10;for(let i=a;i<=b;i++)if((i-a)%10==0)g+=`<text x="${X(i)-st/2+3}" y="${H2}" font-size="12" fill="#4B4A6B">${i}</text>`;
+ return`<svg viewBox="0 0 1000 ${H2+10}" role="img" aria-label="${o.al||"Gráfico"}">${g}</svg>`}
+const LBL={buy:"Compra",sell:"Venda",avoid:"Evitar",info:"Observação"};
+const legend=mk=>`<ol class="mkl" style="list-style:none;margin:12px 0 0;padding:0">${mk.map((m,n)=>`<li style="display:grid;grid-template-columns:36px 1fr;padding:8px 0;border-top:1px solid #DAD3F5;font-size:16px"><b style="color:${{buy:"#00A88F",sell:"#E5342A",avoid:"#C27700",info:"#1565E0"}[m.t]}">${n+1}</b><span><b>${LBL[m.t]} · barra ${m.i}.</b> ${m.x}</span></li>`).join("")}</ol>`;
+function checklist(id,items){$(id).innerHTML=items.map((t,i)=>`<li><input type="checkbox" id="${id}${i}"><label for="${id}${i}">${t}</label></li>`).join("")}
+function conds(list){return`<ul class="cond">${list.map(c=>`<li><span class="${c.ok?"ok":"no"}">${c.ok?"✓":"✗"}</span><span>${c.t}</span></li>`).join("")}</ul>`}
+/* ---------- calculadora WIN ---------- */
+function calcWIN(p){const orc=p.cap*p.pct/100,stop=ceilTick(p.stop),custo=p.taxas+p.slip*TICK*PT,risco=stop*PT+custo,q=Math.floor(orc/risco+1e-9),ganho=stop*PT*p.R-custo,perda=stop*PT+custo;
+ return{orc,stop,custo,risco,q,ganho,perda,be:perda/(perda+ganho)}}
+/* ---------- menu ---------- */
+(()=>{const b=$("menuBtn"),n=$("menu"),g=$("navBg");const set=o=>{n.classList.toggle("open",o);g.classList.toggle("open",o);b.classList.toggle("open",o);b.setAttribute("aria-expanded",String(o));b.setAttribute("aria-label",o?"Fechar menu":"Abrir menu");document.body.classList.toggle("noscroll",o)};
+ b.addEventListener("click",()=>set(!n.classList.contains("open")));g.addEventListener("click",()=>set(false));n.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>set(false)));
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")set(false)});matchMedia("(min-width:901px)").addEventListener("change",e=>{if(e.matches)set(false)});
+ const L=[...n.querySelectorAll("a")],io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)L.forEach(l=>l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-30% 0px -60% 0px"});document.querySelectorAll("section").forEach(s=>io.observe(s))})();
+
+const DATA={"01":[[132005,132030,131990,132005],[132005,132015,131980,132005],[132005,132015,131990,132005],[132005,132025,131975,131990],[131990,132035,131970,132015],[132015,132025,131970,131995],[131995,132035,131980,132025],[132025,132045,132015,132025],[132025,132050,131995,132030],[132030,132060,132015,132035],[132035,132060,132015,132030],[132030,132050,132010,132025],[132025,132040,131995,132030],[132030,132075,132015,132050],[132050,132075,132025,132035],[132035,132070,132005,132040],[132040,132065,132015,132040],[132040,132055,132010,132045],[132045,132060,132025,132050],[132050,132080,132040,132055],[132055,132075,132040,132055],[132055,132080,132035,132055],[132055,132070,132045,132055],[132055,132085,132025,132065],[132065,132075,132040,132055],[132055,132085,132025,132070],[132070,132115,132060,132085],[132085,132095,132060,132070],[132070,132100,132045,132080],[132080,132125,132055,132110],[132110,132120,132065,132075],[132075,132095,132050,132075],[132075,132100,132045,132090],[132090,132140,132060,132110],[132110,132130,132100,132115],[132115,132130,132070,132090],[132090,132125,132075,132100],[132100,132130,132075,132095],[132095,132125,132075,132085],[132085,132110,132060,132070],[132070,132120,132045,132095],[132095,132110,132055,132075],[132075,132110,132060,132080],[132080,132100,132060,132075],[132075,132115,132060,132090],[132090,132100,132065,132080],[132080,132095,132035,132055],[132055,132090,132035,132060],[132060,132100,132035,132070],[132070,132090,132035,132045],[132045,132060,132035,132050],[132050,132065,132030,132055],[132055,132085,132010,132035],[132035,132060,132020,132035],[132035,132045,132020,132030],[132030,132075,132010,132045],[132045,132070,132020,132030],[132030,132065,132020,132040],[132040,132065,132005,132030],[132030,132065,132005,132035],[132035,132045,132010,132025],[132025,132050,131995,132035],[132035,132055,132005,132030],[132030,132050,132000,132025],[132025,132075,132000,132045],[132045,132070,132015,132050],[132050,132070,132040,132060],[132060,132085,132015,132045],[132045,132070,132015,132040],[132040,132055,132015,132035],[132035,132055,132000,132020],[132020,132070,131995,132045],[132045,132070,132015,132060],[132060,132080,132045,132055],[132055,132070,132030,132040],[132040,132085,132020,132070],[132070,132080,132050,132065],[132065,132095,132035,132070],[132070,132085,132050,132070],[132070,132090,132045,132075],[132075,132105,132045,132085],[132085,132100,132035,132065],[132065,132110,132035,132080],[132080,132110,132060,132075],[132075,132105,132060,132090],[132090,132105,132060,132070],[132070,132105,132050,132095],[132095,132110,132075,132085],[132085,132105,132060,132095],[132095,132125,132065,132075],[132075,132095,132050,132085],[132085,132115,132065,132085],[132085,132110,132045,132065],[132065,132110,132040,132080],[132080,132105,132060,132075],[132075,132085,132060,132070],[132070,132090,132045,132080],[132080,132110,132045,132075],[132075,132120,132055,132090],[132090,132120,132075,132105],[132105,132145,132085,132130],[132130,132180,132115,132155],[132155,132235,132140,132215],[132215,132270,132190,132240],[132240,132300,132230,132280],[132280,132335,132270,132310],[132310,132365,132280,132345],[132345,132375,132325,132365],[132365,132380,132340,132365],[132365,132400,132340,132380],[132380,132410,132365,132380],[132380,132400,132360,132390],[132390,132420,132370,132410],[132410,132470,132395,132440],[132440,132460,132425,132435],[132435,132480,132405,132465],[132465,132485,132445,132460],[132460,132485,132440,132470],[132470,132505,132455,132475],[132475,132505,132455,132490],[132490,132525,132480,132515],[132515,132540,132500,132520],[132520,132535,132505,132515],[132515,132555,132485,132525],[132525,132575,132515,132555],[132555,132565,132535,132545],[132545,132580,132530,132570],[132570,132600,132550,132565],[132565,132620,132540,132590],[132590,132625,132565,132605],[132605,132640,132590,132610],[132610,132645,132595,132615],[132615,132635,132590,132625],[132625,132660,132600,132635],[132635,132660,132620,132645],[132645,132680,132620,132665],[132665,132695,132635,132675],[132675,132700,132655,132680],[132680,132695,132660,132675],[132675,132715,132645,132690],[132690,132740,132660,132710],[132710,132750,132685,132720],[132720,132735,132700,132715],[132715,132765,132690,132745],[132745,132790,132735,132770],[132770,132785,132730,132750],[132750,132780,132740,132770],[132770,132820,132750,132795],[132795,132805,132775,132785],[132785,132805,132755,132795]],"02":[[131010,131035,131000,131010],[131010,131040,130990,131025],[131025,131060,131000,131035],[131035,131085,131025,131060],[131060,131095,131040,131065],[131065,131110,131055,131080],[131080,131100,131065,131090],[131090,131165,131075,131135],[131135,131180,131115,131155],[131155,131185,131135,131150],[131150,131190,131135,131170],[131170,131200,131140,131190],[131190,131240,131160,131210],[131210,131245,131200,131230],[131230,131250,131205,131240],[131240,131280,131215,131250],[131250,131285,131225,131260],[131260,131305,131250,131275],[131275,131295,131245,131275],[131275,131345,131255,131315],[131315,131335,131305,131325],[131325,131380,131295,131350],[131350,131390,131340,131365],[131365,131395,131355,131375],[131375,131420,131360,131395],[131395,131435,131365,131420],[131420,131465,131395,131435],[131435,131450,131410,131440],[131440,131470,131425,131460],[131460,131510,131435,131490],[131490,131510,131470,131500],[131500,131530,131480,131520],[131520,131550,131500,131530],[131530,131575,131520,131555],[131555,131590,131535,131570],[131570,131615,131540,131605],[131605,131625,131585,131595],[131595,131620,131565,131610],[131610,131675,131600,131650],[131650,131665,131640,131650],[131650,131680,131635,131660],[131660,131705,131640,131685],[131685,131705,131665,131680],[131680,131735,131665,131720],[131720,131760,131695,131735],[131735,131775,131705,131755],[131755,131780,131725,131760],[131760,131825,131745,131795],[131795,131815,131765,131805],[131805,131835,131785,131815],[131815,131860,131805,131835],[131835,131875,131810,131845],[131845,131880,131815,131865],[131865,131885,131850,131870],[131870,131910,131850,131890],[131890,131930,131880,131920],[131920,131950,131910,131935],[131935,131970,131920,131955],[131955,131990,131945,131960],[131960,132010,131945,131980],[131980,132005,131970,131995],[131995,132050,131985,132025],[132025,132075,132010,132055],[132055,132095,132025,132080],[132080,132125,132060,132100],[132100,132130,132085,132115],[132115,132170,132085,132145],[132145,132185,132130,132160],[132160,132205,132135,132175],[132175,132235,132150,132220],[132220,132260,132210,132240],[132240,132300,132225,132270],[132270,132310,132260,132295],[132295,132310,132275,132300],[132300,132350,132290,132330],[132330,132390,132305,132360],[132360,132415,132340,132385],[132385,132435,132365,132410],[132410,132435,132400,132420],[132420,132480,132410,132455],[132455,132500,132430,132485],[132485,132540,132455,132520],[132520,132535,132495,132515],[132515,132590,132485,132565],[132565,132605,132555,132575],[132575,132600,132555,132585],[132585,132595,132570,132580],[132580,132600,132505,132525],[132525,132535,132485,132495],[132495,132520,132455,132480],[132480,132490,132435,132450],[132450,132465,132395,132410],[132410,132430,132340,132370],[132370,132390,132315,132330],[132330,132340,132285,132315],[132315,132345,132245,132260],[132260,132270,132225,132235],[132235,132305,132225,132285],[132285,132315,132275,132305],[132305,132350,132275,132335],[132335,132365,132305,132355],[132355,132390,132345,132370],[132370,132445,132360,132415],[132415,132455,132400,132425],[132425,132505,132415,132475],[132475,132520,132445,132510],[132510,132535,132480,132520],[132520,132590,132495,132570],[132570,132605,132545,132590],[132590,132645,132560,132620],[132620,132650,132600,132630],[132630,132685,132620,132670],[132670,132715,132640,132695],[132695,132715,132680,132695],[132695,132755,132675,132725],[132725,132775,132705,132745],[132745,132765,132720,132755],[132755,132815,132730,132800],[132800,132830,132785,132810],[132810,132850,132795,132830],[132830,132885,132810,132860],[132860,132875,132840,132865],[132865,132940,132850,132920],[132920,132945,132875,132905],[132905,132935,132875,132920],[132920,132965,132905,132955],[132955,133000,132940,132975],[132975,132990,132945,132980],[132980,133030,132970,133000],[133000,133060,132980,133035],[133035,133075,133015,133050],[133050,133085,133020,133065],[133065,133095,133045,133085],[133085,133110,133060,133085],[133085,133135,133070,133115],[133115,133130,133105,133115],[133115,133165,133090,133135],[133135,133145,133110,133135],[133135,133180,133105,133160],[133160,133200,133135,133170],[133170,133215,133160,133205],[133205,133235,133165,133195],[133195,133245,133165,133220],[133220,133240,133200,133225],[133225,133265,133195,133250],[133250,133260,133240,133250],[133250,133295,133240,133265],[133265,133290,133225,133255],[133255,133285,133235,133275],[133275,133330,133260,133310]],"03":[[132005,132030,131990,132005],[132005,132020,131995,132010],[132010,132035,131975,131995],[131995,132020,131970,132000],[132000,132030,131975,132015],[132015,132040,131995,132005],[132005,132035,131985,132015],[132015,132030,131990,132000],[132000,132025,131980,132005],[132005,132015,131990,132000],[132000,132035,131970,132015],[132015,132045,131985,132010],[132010,132030,131990,132000],[132000,132045,131985,132020],[132020,132035,131985,132015],[132015,132050,131985,132020],[132020,132060,131990,132035],[132035,132060,132025,132035],[132035,132065,132020,132030],[132030,132045,132015,132025],[132025,132050,131995,132020],[132020,132045,131995,132025],[132025,132055,131995,132030],[132030,132075,132005,132045],[132045,132070,132015,132025],[132025,132040,132005,132030],[132030,132050,132015,132035],[132035,132055,132010,132040],[132040,132075,132015,132050],[132050,132070,132020,132055],[132055,132080,132015,132040],[132040,132070,132020,132060],[132060,132080,132040,132050],[132050,132070,132015,132040],[132040,132065,132020,132040],[132040,132055,132015,132045],[132045,132065,132035,132045],[132045,132070,132035,132050],[132050,132060,132010,132035],[132035,132045,132010,132035],[132035,132060,131995,132025],[132025,132060,131995,132035],[132035,132050,131995,132015],[132015,132045,132000,132030],[132030,132060,131995,132015],[132015,132030,131990,132020],[132020,132030,131995,132020],[132020,132035,131995,132015],[132015,132055,132000,132035],[132035,132045,131980,132000],[132000,132025,131960,131985],[131985,132005,131960,131990],[131990,132030,131960,132005],[132005,132035,131975,131985],[131985,132025,131965,132000],[132000,132015,131960,131990],[131990,132025,131980,131995],[131995,132025,131960,131970],[131970,132020,131945,131990],[131990,132015,131960,131990],[131990,132015,131945,131965],[131965,132010,131945,131990],[131990,132020,131970,132005],[132005,132015,131970,131985],[131985,132010,131970,131985],[131985,132015,131960,131990],[131990,132015,131960,131995],[131995,132025,131975,132010],[132010,132035,132000,132025],[132025,132040,131985,132005],[132005,132045,131975,132015],[132015,132045,131980,132005],[132005,132040,131995,132020],[132020,132060,132010,132030],[132030,132045,131995,132015],[132015,132060,132005,132040],[132040,132055,132030,132045],[132045,132065,132035,132055],[132055,132085,132010,132040],[132040,132055,132015,132035],[132035,132070,132005,132050],[132050,132075,132035,132050],[132050,132060,132035,132045],[132045,132075,132035,132060],[132060,132080,132040,132060],[132060,132100,132040,132090],[132090,132135,132080,132115],[132115,132165,132090,132150],[132150,132180,132130,132165],[132165,132230,132140,132215],[132215,132260,132195,132235],[132235,132295,132225,132280],[132280,132305,132270,132295],[132295,132365,132270,132340],[132340,132365,132325,132350],[132350,132415,132330,132400],[132400,132420,132315,132335],[132335,132355,132235,132260],[132260,132275,132195,132210],[132210,132235,132130,132140],[132140,132155,132065,132075],[132075,132095,132040,132070],[132070,132085,132025,132055],[132055,132080,132000,132020],[132020,132045,131985,132015],[132015,132030,131965,131995],[131995,132025,131965,131975],[131975,132000,131950,131965],[131965,131980,131900,131915],[131915,131945,131905,131925],[131925,131955,131880,131895],[131895,131925,131850,131870],[131870,131890,131840,131850],[131850,131870,131830,131840],[131840,131855,131800,131825],[131825,131845,131780,131800],[131800,131830,131750,131765],[131765,131775,131720,131740],[131740,131770,131720,131735],[131735,131760,131695,131720],[131720,131730,131680,131690],[131690,131705,131675,131685],[131685,131695,131650,131660],[131660,131670,131620,131640],[131640,131665,131585,131610],[131610,131625,131600,131610],[131610,131630,131560,131585],[131585,131615,131545,131570],[131570,131580,131515,131545],[131545,131555,131495,131510],[131510,131535,131485,131505],[131505,131530,131470,131490],[131490,131505,131435,131465],[131465,131490,131420,131445],[131445,131470,131410,131440],[131440,131455,131415,131425],[131425,131455,131370,131395],[131395,131425,131365,131385],[131385,131405,131340,131360],[131360,131390,131345,131360],[131360,131390,131335,131345],[131345,131370,131315,131340],[131340,131355,131280,131300],[131300,131330,131270,131305],[131305,131335,131245,131275],[131275,131285,131250,131265],[131265,131290,131210,131235],[131235,131260,131205,131230],[131230,131250,131185,131210],[131210,131220,131185,131200]],"04":[[131995,132015,131975,131995],[131995,132005,131955,131980],[131980,132050,131965,132020],[132020,132050,131990,132025],[132025,132035,131985,132005],[132005,132025,131990,132005],[132005,132015,131975,131990],[131990,132030,131970,132015],[132015,132045,131995,132005],[132005,132030,131975,132000],[132000,132020,131975,132000],[132000,132025,131990,132015],[132015,132045,132005,132015],[132015,132025,132000,132015],[132015,132045,131990,132015],[132015,132040,131990,132005],[132005,132060,131990,132035],[132035,132045,132020,132030],[132030,132050,131990,132020],[132020,132045,132000,132015],[132015,132040,131985,132020],[132020,132060,132010,132035],[132035,132055,132010,132035],[132035,132065,132015,132035],[132035,132065,132010,132045],[132045,132075,132000,132030],[132030,132065,132015,132050],[132050,132075,132030,132040],[132040,132055,132010,132035],[132035,132060,132015,132045],[132045,132060,132030,132045],[132045,132070,132010,132035],[132035,132090,132025,132060],[132060,132075,132010,132030],[132030,132065,132010,132050],[132050,132070,132030,132055],[132055,132070,132010,132040],[132040,132065,132030,132045],[132045,132080,132020,132055],[132055,132065,132005,132035],[132035,132055,132025,132035],[132035,132065,132015,132040],[132040,132075,132010,132045],[132045,132075,132025,132050],[132050,132075,132020,132045],[132045,132055,132005,132025],[132025,132060,132005,132045],[132045,132060,132010,132040],[132040,132055,132020,132045],[132045,132055,132010,132020],[132020,132040,131985,132015],[132015,132040,132000,132025],[132025,132050,131995,132025],[132025,132045,132005,132025],[132025,132045,132000,132015],[132015,132035,131985,132015],[132015,132045,132005,132030],[132030,132060,131990,132005],[132005,132040,131995,132010],[132010,132035,131995,132020],[132020,132050,132005,132025],[132025,132055,132010,132025],[132025,132055,132000,132040],[132040,132065,132005,132030],[132030,132050,132020,132035],[132035,132045,132010,132035],[132035,132055,132025,132035],[132035,132055,132005,132025],[132025,132045,131995,132035],[132035,132060,132015,132035],[132035,132050,132005,132035],[132035,132070,132020,132050],[132050,132065,132025,132040],[132040,132065,132005,132035],[132035,132070,132010,132050],[132050,132060,132015,132045],[132045,132070,132035,132060],[132060,132075,132010,132035],[132035,132060,132015,132045],[132045,132085,132020,132060],[132060,132090,132035,132065],[132065,132085,132055,132065],[132065,132090,132035,132080],[132080,132100,132045,132065],[132065,132095,132050,132065],[132065,132095,132035,132080],[132080,132105,132055,132070],[132070,132105,132060,132080],[132080,132100,132060,132090],[132090,132115,132055,132080],[132080,132090,132070,132080],[132080,132090,132055,132075],[132075,132100,132065,132090],[132090,132110,132075,132090],[132090,132105,132080,132095],[132095,132125,132085,132095],[132095,132150,132075,132125],[132125,132155,132110,132125],[132125,132155,132110,132145],[132145,132190,132115,132160],[132160,132220,132140,132190],[132190,132200,132135,132150],[132150,132170,132105,132115],[132115,132125,132060,132080],[132080,132090,132030,132060],[132060,132080,132010,132035],[132035,132065,131960,131975],[131975,132005,131965,131975],[131975,131995,131945,131960],[131960,131985,131915,131940],[131940,131970,131920,131935],[131935,131945,131890,131915],[131915,131930,131870,131900],[131900,131915,131875,131885],[131885,131910,131860,131880],[131880,131890,131835,131845],[131845,131875,131815,131835],[131835,131860,131805,131815],[131815,131845,131790,131800],[131800,131815,131770,131780],[131780,131795,131730,131755],[131755,131775,131740,131755],[131755,131770,131710,131740],[131740,131750,131690,131710],[131710,131735,131670,131700],[131700,131730,131670,131685],[131685,131710,131630,131645],[131645,131685,131630,131665],[131665,131680,131625,131645],[131645,131665,131610,131625],[131625,131650,131600,131610],[131610,131625,131560,131585],[131585,131610,131545,131560],[131560,131585,131530,131575],[131575,131590,131540,131570],[131570,131585,131550,131560],[131560,131585,131520,131550],[131550,131570,131535,131555],[131555,131585,131525,131545],[131545,131565,131515,131530],[131530,131545,131485,131515],[131515,131555,131495,131535],[131535,131560,131490,131510],[131510,131530,131485,131500],[131500,131525,131450,131475],[131475,131500,131435,131465],[131465,131475,131435,131450],[131450,131490,131440,131465],[131465,131490,131440,131460],[131460,131480,131425,131450]],"05":[[131980,132005,131970,131980],[131980,132020,131960,132000],[132000,132010,131975,131990],[131990,132035,131965,132010],[132010,132025,131985,132005],[132005,132080,131995,132050],[132050,132065,132015,132040],[132040,132065,132020,132040],[132040,132050,132030,132040],[132040,132065,132030,132050],[132050,132070,132030,132055],[132055,132085,132035,132055],[132055,132070,132040,132050],[132050,132090,132035,132065],[132065,132080,132040,132055],[132055,132095,132035,132070],[132070,132095,132050,132085],[132085,132095,132060,132075],[132075,132105,132055,132095],[132095,132115,132070,132090],[132090,132140,132075,132120],[132120,132150,132085,132100],[132100,132130,132085,132115],[132115,132150,132100,132120],[132120,132130,132090,132120],[132120,132150,132090,132125],[132125,132150,132105,132115],[132115,132130,132095,132110],[132110,132130,132075,132100],[132100,132125,132080,132095],[132095,132105,132080,132090],[132090,132120,132055,132070],[132070,132085,132050,132075],[132075,132100,132030,132055],[132055,132065,132020,132035],[132035,132050,132000,132030],[132030,132045,131995,132020],[132020,132030,131995,132015],[132015,132040,131985,132010],[132010,132035,131970,132000],[132000,132025,131980,132000],[132000,132015,131970,131990],[131990,132010,131945,131970],[131970,131990,131945,131970],[131970,131980,131940,131955],[131955,131965,131935,131950],[131950,131960,131930,131945],[131945,131960,131905,131925],[131925,131940,131905,131925],[131925,131955,131895,131920],[131920,131940,131880,131905],[131905,131915,131880,131900],[131900,131935,131880,131920],[131920,131945,131905,131920],[131920,131965,131890,131950],[131950,131960,131930,131950],[131950,131985,131930,131965],[131965,132010,131945,131985],[131985,132010,131970,131985],[131985,132005,131965,131990],[131990,132015,131970,131985],[131985,132030,131965,132005],[132005,132035,131995,132015],[132015,132055,132000,132030],[132030,132060,132000,132030],[132030,132070,132000,132055],[132055,132095,132035,132070],[132070,132090,132040,132065],[132065,132075,132035,132065],[132065,132120,132050,132090],[132090,132115,132060,132100],[132100,132130,132090,132120],[132120,132150,132110,132120],[132120,132155,132105,132125],[132125,132155,132110,132125],[132125,132170,132110,132150],[132150,132165,132095,132120],[132120,132130,132090,132120],[132120,132155,132100,132125],[132125,132145,132085,132105],[132105,132120,132080,132095],[132095,132115,132050,132080],[132080,132105,132040,132060],[132060,132070,132035,132055],[132055,132070,132035,132055],[132055,132065,132025,132040],[132040,132070,131990,132015],[132015,132030,131990,132015],[132015,132025,131995,132010],[132010,132030,131985,131995],[131995,132025,131975,131995],[131995,132015,131950,131970],[131970,131990,131920,131945],[131945,131965,131935,131945],[131945,131970,131930,131940],[131940,131970,131920,131930],[131930,131985,131910,131965],[131965,132035,131955,132010],[132010,132065,131995,132035],[132035,132085,132025,132065],[132065,132105,132055,132095],[132095,132105,132070,132090],[132090,132115,132080,132090],[132090,132105,132060,132085],[132085,132115,132055,132065],[132065,132085,132040,132050],[132050,132075,132015,132040],[132040,132050,132000,132030],[132030,132060,132005,132020],[132020,132040,131975,132005],[132005,132035,131975,132010],[132010,132035,131970,131980],[131980,131995,131970,131980],[131980,132000,131955,131970],[131970,131980,131935,131965],[131965,131980,131930,131950],[131950,131970,131935,131950],[131950,131985,131940,131965],[131965,131985,131940,131965],[131965,132010,131945,131980],[131980,132005,131970,131985],[131985,132050,131965,132025],[132025,132055,131965,131990],[131990,132035,131970,132010],[132010,132050,131980,132040],[132040,132070,132015,132035],[132035,132050,132015,132035],[132035,132070,132010,132060],[132060,132095,132040,132080],[132080,132105,132045,132070],[132070,132120,132050,132090],[132090,132100,132035,132065],[132065,132090,132045,132065],[132065,132085,132040,132070],[132070,132100,132035,132065],[132065,132085,132025,132055],[132055,132085,132030,132050],[132050,132075,132030,132045],[132045,132075,132025,132040],[132040,132050,132020,132035],[132035,132050,132005,132035],[132035,132060,132005,132040],[132040,132050,131995,132015],[132015,132045,131995,132030],[132030,132045,132020,132035],[132035,132060,132010,132020],[132020,132050,132000,132010],[132010,132035,131980,132000],[132000,132010,131990,132000],[132000,132025,131965,131990]]};
+const f1=v=>fmt(v,1),pc=v=>Math.round(v*100);
+const KEYS=["MA","BB","MACD","RSI","ADX","ATR"],KN={MA:"Média",BB:"Bollinger",MACD:"MACD",RSI:"RSI",ADX:"ADX",ATR:"ATR"};
+const SET=[
+{n:"1. Cruzamento de médias",rg:["Tendência"],ind:"Média rápida × média lenta (9 × 21, 50 × 200); ADX",lg:"A média rápida cruza a lenta no fechamento da barra.",fl:"ADX acima do mínimo; preço do lado da média longa.",st:"Stop por ATR ou swing. Saída no cruzamento contrário ou por trailing.",fa:"Whipsaw em lateral e entrada tardia.",te:"Compare com e sem filtro de ADX e com custos reais.",r:{MA:"G",ADX:"F",ATR:"S"}},
+{n:"2. Pullback na média a favor da tendência",rg:["Tendência"],ind:"Média (SMA 20, EMA 9), MACD, ADX",lg:"O preço toca a média e um candle de retomada fecha acima da máxima do anterior (espelho na baixa).",fl:"Média inclinada, MACD do mesmo lado de zero, ADX acima do mínimo.",st:"Stop além da mínima do recuo. Alvo de 2R ou topo anterior.",fa:"O “pullback” vira reversão.",te:"Defina o toque de forma objetiva (mínima ≤ média) e teste tolerâncias vizinhas.",r:{MA:"G",MACD:"F",ADX:"F",ATR:"S"}},
+{n:"3. Rompimento de faixa (Donchian ou abertura)",rg:["Compressão","Tendência"],ind:"Máxima e mínima de n barras, ATR, horário",lg:"Fechamento além da máxima (ou mínima) das n barras, com avanço de pelo menos k × ATR.",fl:"Janela de horário, volatilidade mínima, spread.",st:"Stop por ATR ou na outra ponta da faixa.",fa:"Falso rompimento e gaps de abertura.",te:"Varie n e k e olhe os vizinhos, não só o melhor ponto.",r:{ADX:"C",ATR:"F S"}},
+{n:"4. Squeeze de Bollinger + rompimento",rg:["Compressão"],ind:"Bollinger (BandWidth), MACD, ATR",lg:"BandWidth abaixo do percentil 20 das barras anteriores e fechamento que rompe a faixa das 6 barras anteriores.",fl:"MACD alinhado com a direção; avanço ≥ 0,5 × ATR.",st:"Stop por ATR. Alvo de 2R, com trailing opcional.",fa:"Compressão que não vira expansão, ou direção contrária.",te:"Isole o valor do MACD comparando com e sem ele.",r:{BB:"F G",MACD:"F",ATR:"F S"}},
+{n:"5. Reversão à média por Bollinger",rg:["Lateral"],ind:"Bollinger, RSI, ADX",lg:"Fechamento fora da banda e retorno para dentro com candle de reversão.",fl:"ADX abaixo do limiar (mercado sem tendência); RSI em extremo.",st:"Stop além do extremo. Alvo na banda central.",fa:"Tendência forte que anda na banda (walking the bands).",te:"Teste o filtro de ADX: é ele que separa o setup do desastre.",r:{BB:"G S",RSI:"F",ADX:"F"}},
+{n:"6. Cruzamento do MACD com filtro de direção",rg:["Tendência"],ind:"MACD, média em tempo gráfico superior",lg:"MACD cruza o sinal na direção indicada pelo filtro (acima de zero ou tempo superior).",fl:"Posição em relação à linha zero e inclinação da média longa.",st:"Stop por ATR. Saída no cruzamento contrário.",fa:"Cruzamentos repetidos em faixa lateral.",te:"Compare com e sem filtro de zero.",r:{MA:"F",MACD:"G",ATR:"S"}},
+{n:"7. RSI em retração a favor da tendência",rg:["Tendência","Lateral"],ind:"RSI (2 a 14), média longa",lg:"RSI cai abaixo de um limiar em tendência de alta e volta a cruzá-lo para cima (espelho na baixa).",fl:"Preço acima da média longa.",st:"Stop por ATR. Saída quando o RSI normaliza.",fa:"Pegar faca caindo: o recuo vira reversão.",te:"Teste limiares vizinhos e a necessidade do filtro de tendência.",r:{MA:"F",RSI:"G",ATR:"S"}},
+{n:"8. Divergência com pivôs confirmados",rg:["Reversão"],ind:"RSI ou MACD, estrutura de pivôs",lg:"Novo extremo no preço sem confirmação do indicador, mais rompimento da estrutura.",fl:"Pivô só vale depois das n barras de confirmação à direita.",st:"Stop além do extremo da divergência. Alvo na média.",fa:"Viés de antecipação (pivô usado antes de existir) e divergência persistente.",te:"Atrase a confirmação por n barras e veja se o resultado sobrevive.",r:{MACD:"G",RSI:"G",ATR:"S"}},
+{n:"9. Tendência com trailing por ATR",rg:["Tendência"],ind:"ATR e entrada por média ou rompimento",lg:"Entrada por rompimento ou cruzamento; stop móvel a k × ATR da máxima desde a entrada.",fl:"ADX ou inclinação da média.",st:"O trailing é a saída.",fa:"Devolve ganhos em lateral; stops largos em dias voláteis.",te:"Varie k. Compare com saída por alvo fixo.",r:{MA:"G",ATR:"S"}}];
+let RG="Todos";
+function drawSet(){$("setupsList").innerHTML=SET.filter(s=>RG=="Todos"||s.rg.includes(RG)).map(s=>`<div class="card setup"><h4>${s.n}</h4>${s.rg.map(r=>`<span class="tag">${r}</span>`).join("")}<div class="rules" style="grid-template-columns:repeat(3,1fr)"><div><b>Indicadores</b>${s.ind}</div><div><b>Gatilho</b>${s.lg}</div><div><b>Filtros</b>${s.fl}</div><div><b>Stop e saída</b>${s.st}</div><div><b>Falha típica</b>${s.fa}</div><div><b>Como testar</b>${s.te}</div></div></div>`).join("")}
+$("chips").innerHTML=["Todos","Tendência","Lateral","Compressão","Reversão"].map(r=>`<button class="pb${r=="Todos"?" on":""}" type="button">${r}</button>`).join("");
+document.querySelectorAll("#chips button").forEach(b=>b.onclick=()=>{RG=b.textContent;document.querySelectorAll("#chips button").forEach(x=>x.classList.toggle("on",x==b));drawSet()});drawSet();
+$("tmat").innerHTML=`<thead><tr><th>Setup</th>${KEYS.map(k=>`<th>${KN[k]}</th>`).join("")}</tr></thead><tbody>${SET.map(s=>`<tr><td>${s.n}</td>${KEYS.map(k=>`<td>${s.r[k]?`<b>${s.r[k]}</b>`:`<span class="na">–</span>`}</td>`).join("")}</tr>`).join("")}</tbody>`;
+/* ---- atlas ---- */
+const CASES=[{k:"01",lado:1,ev:"buy",tit:"Setup 1 · Squeeze e rompimento comprador",pr:"+190 pts"},{k:"02",lado:1,ev:"pull",tit:"Setup 2 · Pullback e retomada da tendência",pr:"+280 pts"},{k:"03",lado:-1,ev:"fail",tit:"Setup 3 · Falha de rompimento e retorno ao canal (venda)",pr:"+710 pts"},{k:"04",lado:1,ev:"buy",tit:"Setup 4 · Rompimento com momentum que falha",pr:"−125 pts"},{k:"05",lado:0,ev:"veto",tit:"Setup 5 · Lateralização: veto operacional",pr:"sem ordem"}];
+const DD={};CASES.forEach(c=>DD[c.k]=IND(mkB(DATA[c.k])));
+function eBuy(D){const d=100,v=D.bw.slice(19,99),pr=pctRank(v,D.bw[99]),lv=Math.max(...D.H.slice(94,100)),adv=D.C[d]-lv,a=D.atr[d],m=D.mc[d]>D.sg[d]&&D.mc[d]>0;
+ return[{ok:pr<=.2,t:`Squeeze: BandWidth da barra 99 no percentil ${pc(pr)} das ${v.length} barras válidas anteriores (limite: 20)`},{ok:D.C[d]>lv,t:`Fechamento (${fmt(D.C[d])}) ${D.C[d]>lv?"acima":"não está acima"} da máxima das seis barras anteriores (${fmt(lv)})`},
+ {ok:m,t:`MACD (${f1(D.mc[d])}) ${m?"está":"não está"} acima do sinal (${f1(D.sg[d])}) e de zero`},{ok:adv>=.5*a,t:`Extra do dossiê ATR: avanço de ${fmt(adv)} pts ${adv>=.5*a?"≥":"<"} 0,5 × ATR (${f1(.5*a)})`}]}
+function ePull(D){const d=100;let toca=false;for(let i=96;i<100;i++)if(D.L[i]<=D.m[i])toca=true;const up=D.m[d]>D.m[95];
+ return[{ok:up,t:`Média de 20 ${up?"subindo":"não sobe"} em cinco barras (${f1(D.m[95])} → ${f1(D.m[d])})`},{ok:D.mc[d]>0,t:`MACD (${f1(D.mc[d])}) ${D.mc[d]>0?"acima":"não está acima"} de zero`},{ok:toca,t:`Alguma das barras 96 a 99 tocou a média de 20 pela mínima`},
+ {ok:D.C[d]>D.H[99],t:`Fechamento (${fmt(D.C[d])}) ${D.C[d]>D.H[99]?"acima":"não está acima"} da máxima da barra 99 (${fmt(D.H[99])})`},{ok:D.hs[d]>D.hs[99],t:`Histograma ${D.hs[d]>D.hs[99]?"subindo":"não sobe"} (${f1(D.hs[99])} → ${f1(D.hs[d])})`}]}
+function eFail(D){const d=100;let fora=false;for(let i=95;i<100;i++)if(D.C[i]>D.up[i])fora=true;const dentro=D.C[d]<=D.up[d],perde=D.C[d]<D.L[99],h=D.hs[d]<D.hs[99]&&D.hs[99]<D.hs[98];
+ return[{ok:fora,t:`Alguma das cinco barras anteriores (95 a 99) fechou acima da banda superior`},{ok:dentro,t:`Fechamento de volta dentro das bandas (${fmt(D.C[d])} contra ${fmt(D.up[d])})`},{ok:perde,t:`Fechamento ${perde?"perde":"não perde"} a mínima da barra 99 (${fmt(D.L[99])})`},{ok:h,t:`Histograma menor por duas barras seguidas (${f1(D.hs[98])} → ${f1(D.hs[99])} → ${f1(D.hs[100])})`}]}
+function eVeto(D){const d=100,sl=Math.abs(D.m[d]-D.m[95]);let x=0,fora=false;for(let i=81;i<=d;i++)if((D.mc[i]>D.sg[i])!=(D.mc[i-1]>D.sg[i-1]))x++;for(let i=91;i<=d;i++)if(D.C[i]>D.up[i]||D.C[i]<D.lo[i])fora=true;
+ return[{ok:sl<.5*D.atr[d],t:`Média de 20 quase plana: variação de ${f1(sl)} pts em cinco barras (limite: 0,5 × ATR = ${f1(.5*D.atr[d])})`},{ok:x>=1,t:`${x} cruzamento(s) MACD × sinal nas últimas 20 barras: sem impulso sustentado (critério desta página: pelo menos 1)`},{ok:!fora,t:`${fora?"Houve":"Nenhum"} fechamento fora das bandas nas últimas 10 barras`}]}
+const EV={buy:eBuy,pull:ePull,fail:eFail,veto:eVeto};
+function render(){const hide=$("hideOut").checked,lim=hide?100:149;let html="",rows="";
+ CASES.forEach(c=>{const D=DD[c.k],cd=EV[c.ev](D),nok=cd.filter(x=>x.ok).length;let S=null,dist=0,mk=[],lv=[],stat="";
+  if(c.lado){const en=D.O[101];dist=c.lado>0?en-(Math.min(...D.L.slice(95,101))-10):(Math.max(...D.H.slice(95,101))+10)-en;S=sim(D,100,c.lado,dist,2);const u=c.lado>0;
+   mk=[{t:c.lado>0?"buy":"sell",i:101,x:`Entrada de referência na abertura da barra 101: ${fmt(S.en)} pts.`}];if(!hide)mk.push({t:S.why=="alvo"?"info":"avoid",i:S.k,x:S.why=="alvo"?`Alvo de 2R atingido na barra ${S.k}.`:S.why=="stop"?`Stop atingido na barra ${S.k}.`:"Série terminou com a posição aberta."});mk=mk.filter(m=>m.i<=lim);
+   lv=[{v:S.en,l:"Entrada",c:"#1565E0",from:101,p:u?"u":"d"},{v:S.st,l:"Stop",c:"#E5342A",from:101,dash:1,p:u?"d":"u"},{v:S.tg,l:"Alvo 2R",c:"#00A88F",from:101,dash:1,p:u?"u":"d"}];
+   stat=`<div class="stat"><div><b>${fmt(S.en)}</b>entrada</div><div><b>${fmt(dist)} pts</b>stop estrutural</div><div><b>${fmt(S.st)}</b>nível do stop</div><div><b>${fmt(S.tg)}</b>alvo 2R</div><div><b>R$ ${fmt(dist*PT,2)}</b>risco por contrato</div>${hide?`<div><b>oculto</b>desfecho</div>`:`<div><b>${S.res>0?"+":"−"}R$ ${fmt(Math.abs(S.res*PT),2)}</b>${S.why} (${fmt(Math.abs(S.res))} pts)</div>`}</div>`}
+  else stat=`<div class="stat"><div><b>${cd.every(x=>x.ok)?"veto aplicado":"veto não aplicado"}</b>${cd.every(x=>x.ok)?"o robô não opera: sem direção e sem expansão":"alguma condição de lateralidade falhou"}</div></div>`;
+  html+=`<div class="fig"><h4>${c.tit}</h4>${chart(D,{a:80,b:149,panels:["macd"],bb:1,hide:lim,dc:100,lv,mk,al:c.tit})}${legend(mk)}<h4 style="margin-top:16px">Condições na barra 100 (${nok} de ${cd.length} cumpridas)</h4>${conds(cd)}${stat}</div>`;
+  const ok=S?(hide?"oculto":(S.res>0?"+":"−")+fmt(Math.abs(S.res))+" pts ("+S.why+")"):(cd.every(x=>x.ok)?"veto aplicado":"veto não aplicado");
+  const same=S&&!hide?((S.res>0?"+":"−")+fmt(Math.abs(S.res))+" pts"==c.pr?'<span class="ok">sim</span>':'<span class="no">não</span>'):"–";
+  rows+=`<tr><td><b>${c.k}</b></td><td>${c.tit.replace(/^Setup \d · /,"")}</td><td>${nok} de ${cd.length}</td><td>${S?fmt(S.en):"–"}</td><td>${S?fmt(dist)+" pts":"–"}</td><td>${ok}</td><td>${c.pr}</td><td>${same}</td></tr>`});
+ $("atl").innerHTML=html;$("tatl").innerHTML=`<thead><tr><th>Caso</th><th>Setup</th><th>Condições</th><th>Entrada</th><th>Stop</th><th>Desfecho calculado</th><th>Atlas original</th><th>Confere</th></tr></thead><tbody>${rows}</tbody>`}
+$("hideOut").addEventListener("change",render);render();
+/* ---- código e checklist ---- */
+$("cpb").onclick=()=>{const t=$("code").textContent;try{navigator.clipboard.writeText(t).then(()=>{$("cpb").textContent="Copiado";setTimeout(()=>$("cpb").textContent="Copiar código",1500)})}catch(e){}};
+checklist("ck",["O robô compila sem avisos e usa a mesma versão de ATR da pesquisa.","Contrato, tick, valor do tick e volume mínimo conferidos no símbolo real.","Janela de horário conferida no fuso do servidor.","Backtest com tick real, custos e slippage, e premissa de stop primeiro.","Parâmetros vizinhos testados, e não só o ótimo.","Período fora da amostra reservado e usado uma única vez.","Limite de perda diária, de operações e de spread ativos.","Conta demo comparada com o simulado por pelo menos um ciclo.","Plano de desligar o robô definido antes de ligar."]);
+
+/* ===================== MACD a fundo ===================== */
+(function(){
+const PRE=160;
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gen(wp,seed,n){const r=rng(seed),f=(i,k)=>{if(i<=wp[0][0])return wp[0][k];for(let j=1;j<wp.length;j++)if(i<=wp[j][0]){const a=wp[j-1],b=wp[j],t=(i-a[0])/(b[0]-a[0]);return a[k]+(b[k]-a[k])*t}return wp[wp.length-1][k]};
+ const B=[];let pv=f(-PRE,1);for(let i=-PRE;i<n;i++){const v=f(i,2),c=f(i,1)+(r()-.5)*1.8*v,o=pv;pv=c;B.push({o,h:Math.max(o,c)+r()*v*.7,l:Math.min(o,c)-r()*v*.7,c})}return B}
+const ser=(wp,seed,n,P)=>cut(IND(gen(wp,seed,n),P),PRE);
+const first=(a,b,fn)=>{for(let i=Math.max(a,1);i<=b;i++)if(fn(i))return i;return -1};
+const best=(a,b,fn)=>{let k=-1,v=-1e18;for(let i=Math.max(a,1);i<=b;i++){const x=fn(i);if(x>v){v=x;k=i}}return k};
+const cu=(D,i)=>D.mc[i]>D.sg[i]&&D.mc[i-1]<=D.sg[i-1],cd=(D,i)=>D.mc[i]<D.sg[i]&&D.mc[i-1]>=D.sg[i-1];
+const SC={
+cx:{seed:31,n:70,wp:[[0,1000,12],[14,900,16],[24,860,14],[30,880,14],[46,1010,16],[56,1060,12],[66,990,14],[69,940,14]],
+ mk:D=>[{t:"buy",i:first(20,36,i=>cu(D,i)&&D.mc[i]<0),x:"Cruzamento de alta abaixo da linha zero: o momento vendedor perdeu força. É o tipo de cruzamento que as fontes associam à virada."},
+  {t:"info",i:first(30,48,i=>D.mc[i]>0&&D.mc[i-1]<=0),x:"MACD cruza a linha zero para cima: as médias se igualam e o momento passa a ser de alta. Sinal de confirmação, e mais tardio."},
+  {t:"sell",i:first(54,69,i=>cd(D,i)&&D.mc[i]>0),x:"Cruzamento de baixa acima da linha zero: a alta perde fôlego. O preço já recuou um pouco, o que mostra o atraso do sinal."},
+  {t:"info",top:1,i:first(58,69,i=>D.mc[i]<0&&D.mc[i-1]>=0),x:"MACD perde a linha zero: o momento deixa de ser de alta."}]},
+hs:{seed:32,n:70,wp:[[0,1000,10],[8,1010,10],[24,1100,12],[34,1210,14],[40,1250,12],[48,1262,12],[56,1230,12],[69,1150,12]],
+ mk:D=>{const p=best(20,52,i=>D.hs[i]);return[{t:"info",top:1,i:p,x:"Pico do histograma: máxima distância entre MACD e sinal. O preço ainda sobe, mas o ritmo já não acelera."},
+  {t:"sell",i:first(p+1,69,i=>D.hs[i]<D.hs[p]*.8&&D.hs[i]<D.hs[i-1]),x:"Barra claramente menor que a anterior, ainda positiva: é o aviso da estratégia de extremos, usado como sinal de saída ou de venda."},
+  {t:"info",i:first(p+1,69,i=>D.hs[i]<0),x:"Histograma cruza o zero: MACD abaixo do sinal. A perda de momento se confirmou."}]}},
+ks:{seed:33,n:70,wp:[[0,1000,10],[16,1090,12],[26,1150,12],[33,1170,12],[44,1230,12],[56,1290,12],[69,1330,12]],
+ mk:D=>{const a=best(30,50,i=>D.hs[i]>0?-D.hs[i]:-1e9);return[{t:"info",i:first(14,28,i=>D.hs[i]>D.hs[i-1]&&D.hs[i]>0&&D.mc[i]>0),x:"Tendência de alta com histograma positivo e MACD acima de zero."},
+  {t:"buy",i:a,x:"“Beijo”: MACD e sinal quase se tocam, mas o histograma não chega a ficar negativo. O MACD volta a se afastar do sinal para cima, o que a HMarkets lê como continuação."}]}},
+d1:{seed:34,n:70,wp:[[0,1000,10],[12,1160,12],[18,1110,12],[30,1195,10],[34,1180,10],[42,1100,12],[52,1060,12],[69,1075,12]],
+ mk:D=>{const p1=best(8,16,i=>D.H[i]),p2=best(26,34,i=>D.H[i]);return[{t:"info",top:1,i:p1,x:"Primeiro topo do preço."},{t:"info",top:1,i:p2,x:"Segundo topo, mais alto que o primeiro. A linha rosa no preço sobe, e a linha rosa no MACD desce: é a divergência clássica de baixa."},
+  {t:"sell",i:first(p2+1,60,i=>cd(D,i)),x:"Entrada pela regra de cruzamento: MACD cruza o sinal para baixo depois da divergência. O stop fica acima do segundo topo."}]},
+ ln:D=>{const p1=best(8,16,i=>D.H[i]),p2=best(26,34,i=>D.H[i]),q1=best(8,16,i=>D.mc[i]),q2=best(26,36,i=>D.mc[i]);return[{p:"p",a:[p1,D.H[p1]],b:[p2,D.H[p2]]},{p:"m",a:[q1,D.mc[q1]],b:[q2,D.mc[q2]]}]}},
+d2:{seed:35,n:75,wp:[[0,1000,10],[15,1200,12],[30,1100,10],[40,1400,12],[46,1170,10],[60,1450,12],[74,1500,12]],
+ mk:D=>{const a=best(24,34,i=>-D.L[i]),b=best(42,50,i=>-D.L[i]);return[{t:"info",i:a,x:"Primeira correção: mínima do preço e do histograma do MACD."},{t:"info",i:b,x:"Segunda correção: o preço faz mínima mais alta, mas o histograma faz mínima mais funda. É a divergência oculta de alta (lida pelo histograma, como o LiteFinance admite), associada à continuação da tendência."},
+  {t:"buy",i:first(b+1,70,i=>cu(D,i)),x:"Retomada: MACD cruza o sinal para cima. Entrada a favor da tendência, com stop abaixo da segunda mínima."}]},
+ ln:D=>{const a=best(24,34,i=>-D.L[i]),b=best(42,50,i=>-D.L[i]),qa=best(24,34,i=>-D.hs[i]),qb=best(40,50,i=>-D.hs[i]);return[{p:"p",a:[a,D.L[a]],b:[b,D.L[b]]},{p:"m",a:[qa,D.hs[qa]],b:[qb,D.hs[qb]]}]}}};
+Object.keys(SC).forEach(k=>{const S=SC[k],D=ser(S.wp,S.seed,S.n),mk=S.mk(D).filter(m=>m.i>=0),ln=S.ln?S.ln(D):[];$("m-"+k).innerHTML=chart(D,{a:0,b:S.n-1,panels:["macd"],mk,ln,al:k})+legend(mk)});
+
+/* ---- experimento em três regimes ---- */
+(function(){const r=rng(7),wp=[[0,1000,9]];let t=0;const zz=(a,b,c0)=>{t=a;while(t<b){t+=4+Math.floor(r()*6);wp.push([Math.min(t,b),c0+(r()-.5)*90,9])}};
+ zz(0,70,1000);[[82,1070],[90,1052],[102,1122],[110,1100],[122,1168],[130,1150]].forEach(q=>wp.push([q[0],q[1],10]));zz(130,200,1150);
+ const D=ser(wp,41,200),N=200,T=[];let i=27;
+ while(i<N){if(cu(D,i)){const en=D.C[i],st=Math.min(...D.L.slice(i-8,i+1));let ex=null,k=i+1,why="";for(;k<N;k++){if(D.L[k]<=st){ex=st;why="stop";break}if(D.hs[k]<D.hs[k-1]){ex=D.C[k];why="histograma encolheu";break}}if(ex==null){k=N-1;ex=D.C[k];why="fim da série"}T.push({i,k,en,ex,why,r:(ex-en)/(en-st)});i=k+1}else i++}
+ const mk=[];T.forEach((q,n)=>{mk.push({t:"buy",i:q.i,n:n+1});mk.push({t:"info",i:q.k,n:n+1,top:1})});
+ $("m-bt").innerHTML=chart(D,{a:0,b:N-1,panels:["macd"],mk,zn:[{a:0,b:69,c:"#9AA0C8"},{a:70,b:129,c:"#00A88F"},{a:130,b:199,c:"#9AA0C8"}],al:"Experimento de cruzamentos"});
+ const reg=[["Lateral inicial (0–69)",0,69],["Tendência (70–129)",70,129],["Topo lateral (130–199)",130,199]];
+ const av=(a,b)=>{const q=T.filter(x=>x.i>=a&&x.i<=b);return q.length?q.reduce((x,y)=>x+y.r,0)/q.length:0},nl=T.filter(x=>x.i<=69||x.i>=130).length,la=(av(0,69)*T.filter(x=>x.i<=69).length+av(130,199)*T.filter(x=>x.i>=130).length)/Math.max(1,nl),ta=av(70,129),f2=v=>v.toFixed(2).replace(".",",");
+ $("m-btn").innerHTML="<b>O que observar:</b> o resultado médio por operação foi de "+f2(la)+" R nos trechos laterais e de "+f2(ta)+" R na tendência. "+(la<ta?"Aqui, a tendência rendeu mais, em linha com o alerta das fontes sobre falsos sinais em mercado sem direção. ":"Nesta série, os trechos laterais não ficaram atrás da tendência, o que lembra que poucas operações são muito sensíveis à série sorteada. ")+"Com tão poucas operações, nada aqui prova eficácia: serve para visualizar a lógica do método.";
+ $("m-btt").innerHTML="<thead><tr><th>Regime</th><th>Operações</th><th>Acertos</th><th>Resultado médio (R)</th><th>Soma (R)</th></tr></thead><tbody>"+reg.map(g=>{const q=T.filter(x=>x.i>=g[1]&&x.i<=g[2]),w=q.filter(x=>x.r>0).length,s=q.reduce((x,y)=>x+y.r,0);return`<tr><td><b>${g[0]}</b></td><td>${q.length}</td><td>${w}</td><td>${q.length?f2(s/q.length):"–"}</td><td>${f2(s)}</td></tr>`}).join("")+`</tbody><tfoot><tr><td colspan="5" style="padding:10px 16px;font-size:14.5px;color:#4B4A6B">R = resultado dividido pelo risco inicial (entrada menos stop). Números 1 a ${T.length}: círculo = entrada, quadrado = saída.</td></tr></tfoot>`})();
+
+/* ---- filtro de tempo gráfico superior ---- */
+(function(){const wp=[[0,1000,9],[10,980,9],[20,1030,9],[30,990,9],[44,1100,10],[52,1075,10],[62,1160,10],[70,1130,10],[80,1210,10],[90,1170,10],[100,1090,10],[110,1030,10],[119,1050,10]],N=120,K=4,B=gen(wp,51,N),D=cut(IND(B),PRE);
+ const Ch=[];for(let i=K-1;i<B.length;i+=K)Ch.push(B[i].c);const e1=ema(Ch,12),e2=ema(Ch,26),mc=e1.map((v,i)=>v-e2[i]),sg=ema(mc,9),hs=mc.map((v,i)=>v-sg[i]);
+ const strip=D.C.map((_,j)=>{const b=Math.floor((j+PRE+1)/K)-1,h=hs[Math.max(0,b)];return h>=0?"#8BE3D1":"#F7A9A2"});
+ const mk=[];for(let i=1;i<N;i++){const up=strip[i]=="#8BE3D1";if(cu(D,i))mk.push({t:up?"buy":"avoid",i});else if(cd(D,i))mk.push({t:up?"avoid":"sell",i,top:1})}
+ const m2=mk.slice(0,14);$("m-mt").innerHTML=`<div class="lg"><span><em style="background:#8BE3D1"></em>Tempo superior: histograma positivo</span><span><em style="background:#F7A9A2"></em>Tempo superior: histograma negativo</span></div>`+chart(D,{a:0,b:N-1,panels:["macd"],mk:m2,strip,al:"Filtro de tempo gráfico superior"})+legend(m2.map(m=>({...m,x:m.t=="avoid"?"Cruzamento contra o filtro: descartado.":m.t=="buy"?"Cruzamento de alta a favor do filtro: aceito.":"Cruzamento de baixa a favor do filtro: aceito."})))})();
+
+/* ---- calculadora ---- */
+$("mcl").value="44.3,44.1,44.2,43.6,44.7,45.1,45.4,45.8,46.1,45.9,46.3,46.5,46.2,46.8,47.4,47.1,47.9,48.3,48.1,48.6,49.0,48.7,49.4,49.9,49.5,50.1,50.6,50.2,50.9,51.3,50.8,51.2,50.5,50.1,49.6,49.9,49.2,48.8,48.4,48.9";
+function calc(){const C=$("mcl").value.split(/[\s,;]+/).map(x=>parseFloat(x.replace(",","."))).filter(x=>!isNaN(x)),f=+$("mcf").value,s=+$("mcs").value,g=+$("mcg").value,t=$("mct").value;
+ if(C.length<s+g||f>=s){$("mcst").innerHTML="<div>Informe ao menos "+(s+g)+" preços e uma média rápida menor que a lenta.</div>";return}
+ const B=C.map((c,i)=>{const o=i?C[i-1]:c;return{o,h:Math.max(c,o),l:Math.min(c,o),c}}),D=IND(B,{f,s,g,t}),ef=ema(C,f),es=ema(C,s);
+ let nc=0;for(let i=1;i<D.n;i++)if((D.hs[i]>=0)!=(D.hs[i-1]>=0))nc++;
+ $("mcch").innerHTML=chart(D,{a:0,b:D.n-1,panels:["macd"],dec:1,lm:`(${f}, ${s}, ${g})`,al:"Gráfico da calculadora"});
+ $("mcst").innerHTML=`<div><b>${C.length}</b>preços</div><div><b>${fmt(D.mc[D.n-1],3)}</b>MACD atual</div><div><b>${fmt(D.sg[D.n-1],3)}</b>sinal atual</div><div><b>${nc}</b>cruzamentos MACD × sinal</div>`;
+ $("mctb").innerHTML="<thead><tr><th>#</th><th>Fechamento</th><th>EMA rápida</th><th>EMA lenta</th><th>MACD</th><th>Sinal</th><th>Histograma</th></tr></thead><tbody>"+C.map((c,i)=>`<tr><td>${i+1}</td><td>${fmt(c,2)}</td><td>${fmt(ef[i],3)}</td><td>${fmt(es[i],3)}</td><td>${fmt(D.mc[i],3)}</td><td>${fmt(D.sg[i],3)}</td><td style="color:${D.hs[i]>=0?"#00A88F":"#E5342A"}">${fmt(D.hs[i],3)}</td></tr>`).join("")+"</tbody>"}
+$("mcb").onclick=calc;calc();
+
+/* ---- laboratório de parâmetros ---- */
+const LW=[[[0,1000,10],[20,1060,10],[30,1030,10],[50,1140,12],[62,1105,12],[80,1210,12],[92,1175,12],[110,1260,12],[119,1280,12]],
+ [[0,1000,9],[6,1035,9],[13,970,9],[20,1038,9],[27,975,9],[34,1034,9],[41,972,9],[48,1036,9],[56,978,9],[64,1034,9],[72,974,9],[80,1030,9],[88,976,9],[96,1034,9],[104,978,9],[119,1010,9]],
+ [[0,1000,10],[24,1160,12],[36,1130,12],[52,1220,12],[60,1200,12],[78,1070,12],[90,1090,12],[105,990,12],[119,1010,12]]];
+const LS=LW.map((w,i)=>gen(w,61+i,120)),PRS=[[12,26,9],[21,31,1],[13,21,1],[21,34,1],[31,144,1]];
+$("mlp").innerHTML=PRS.map(p=>`<button class="pb" type="button" data-p="${p}">${p.join(", ")}</button>`).join("");
+function lab(){const P={f:+$("mlf").value,s:+$("mll").value,g:+$("mlg").value,t:$("mlt").value};if(P.f>=P.s){P.s=P.f+1;$("mll").value=P.s}
+ $("mlfv").textContent=P.f;$("mlsv").textContent=P.s;$("mlgv").textContent=P.g;const D=cut(IND(LS[+$("mls").value],P),PRE);
+ let cz=0,cs=0;for(let i=1;i<D.n;i++){if((D.mc[i]>0)!=(D.mc[i-1]>0))cz++;if(P.g>1&&(D.hs[i]>=0)!=(D.hs[i-1]>=0))cs++}
+ $("mlch").innerHTML=chart(D,{a:0,b:D.n-1,panels:["macd"],lm:`(${P.f}, ${P.s}, ${P.g}${P.t=="sma"?", sinal simples":""})`,al:"Laboratório de parâmetros"});
+ $("mlst").innerHTML=`<div><b>${cz}</b>passagens pela linha zero</div><div><b>${P.g>1?cs:"–"}</b>cruzamentos MACD × sinal</div><div><b>${fmt(Math.max(...D.hs.map(Math.abs)),1)}</b>amplitude máxima do histograma</div>`}
+["mlf","mll","mlg","mls","mlt"].forEach(i=>$(i).addEventListener("input",lab));
+document.querySelectorAll("#mlp button").forEach(b=>b.onclick=()=>{const p=b.dataset.p.split(",");$("mlf").value=p[0];$("mll").value=p[1];$("mlg").value=p[2];lab()});lab();
+
+/* ---- contagem por configuração ---- */
+(function(){const r=rng(9),wl=[[0,1000,10]];let t=0;while(t<200){t+=4+Math.floor(r()*7);wl.push([Math.min(t,200),1000+(r()-.5)*90,10])}
+ const lat=gen(wl,71,200),tr=gen([[0,1000,10],[14,1040,12],[22,1020,12],[40,1100,12],[48,1075,12],[62,1150,12],[72,1128,12],[90,1215,12],[100,1190,12],[120,1275,12],[130,1252,12],[150,1330,12],[160,1305,12],[180,1390,12],[199,1420,12]],72,200);
+ const R=PRS.map(p=>{const q={f:p[0],s:p[1],g:p[2]};return[p.join(", "),[lat,tr].map(B=>{const D=cut(IND(B,q),PRE);let z=0,c=0;for(let i=1;i<D.n;i++){if((D.mc[i]>0)!=(D.mc[i-1]>0))z++;if(q.g>1&&(D.hs[i]>=0)!=(D.hs[i-1]>=0))c++}return[z,c]})]});
+ const mx=Math.max(...R.map(r=>r[1][0][0]),1);let g="";R.forEach((r,i)=>{const w=r[1][0][0]/mx*600,w2=r[1][1][0]/mx*600;g+=`<text x="0" y="${i*52+20}" font-size="15" font-weight="700" fill="#0B0A2A">${r[0]}</text><rect x="120" y="${i*52+6}" width="${Math.max(2,w)}" height="16" rx="4" fill="#FF2D8F"/><text x="${126+w}" y="${i*52+19}" font-size="13" fill="#4B4A6B">${r[1][0][0]}</text><rect x="120" y="${i*52+26}" width="${Math.max(2,w2)}" height="16" rx="4" fill="#5B21FF"/><text x="${126+w2}" y="${i*52+39}" font-size="13" fill="#4B4A6B">${r[1][1][0]}</text>`});
+ $("mpc").innerHTML=`<div class="lg"><span><em style="background:#FF2D8F"></em>Lateral</span><span><em style="background:#5B21FF"></em>Tendência</span><span>Passagens pela linha zero em 200 barras</span></div><svg viewBox="0 0 800 ${R.length*52}" role="img" aria-label="Passagens pela linha zero por configuração">${g}</svg>`;
+ $("mptb").innerHTML="<thead><tr><th>Configuração</th><th>Zero (lateral)</th><th>Zero (tendência)</th><th>MACD × sinal (lateral)</th><th>MACD × sinal (tendência)</th></tr></thead><tbody>"+R.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1][0][0]}</td><td>${r[1][1][0]}</td><td>${r[1][0][1]||"–"}</td><td>${r[1][1][1]||"–"}</td></tr>`).join("")+"</tbody>"})();
+
+/* ---- quiz ---- */
+const QZ=[["Qual é a conta da linha MACD clássica?",["EMA de 12 menos EMA de 26","Média de 9 do histograma","EMA de 26 menos média de 9"],0,"A linha MACD é a diferença entre a EMA rápida (12) e a lenta (26). A linha de sinal é a média de 9 dessa diferença."],
+["O histograma do MACD mede:",["O volume negociado","A distância entre o MACD e a linha de sinal","A volatilidade do preço"],1,"Cada barra é MACD menos sinal. Por isso o histograma cruza o zero quando as duas linhas se cruzam."],
+["Um “beijo” de alta (kiss) é lido, segundo a HMarkets, como:",["Reversão para baixo","Ruído sem importância","Continuação da alta"],2,"Quando as linhas se aproximam, quase se tocam e voltam a se afastar na direção original, a leitura é de continuação."],
+["Preço faz mínima mais alta e o MACD faz mínima mais baixa em uma alta. Isso é:",["Divergência oculta de alta","Divergência clássica de baixa","Cruzamento de baixa"],0,"É a divergência oculta de alta, associada à continuação da tendência."],
+["Com sinal de período 1 (como em 21, 31, 1), o histograma:",["Fica sempre positivo","Dobra de tamanho","Fica zerado, pois sinal e MACD coincidem"],2,"A média de 1 período é o próprio valor. Sem suavização, não há cruzamento MACD × sinal."],
+["Em um robô, por que usar pivôs de divergência só depois da confirmação?",["Para reduzir o spread","Porque o pivô antes da confirmação usa informação futura","Porque o MACD só atualiza no fim do dia"],1,"Um topo só é conhecido depois das barras à direita. Usá-lo antes cria viés de antecipação e infla o backtest."]];
+let sc=0;$("mqz").innerHTML=QZ.map((q,n)=>`<div class="q" data-n="${n}"><b>${n+1}. ${q[0]}</b>${q[1].map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join("")}<p hidden></p></div>`).join("");
+document.querySelectorAll("#mqz .q").forEach(el=>el.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(el.dataset.done)return;el.dataset.done=1;const q=QZ[+el.dataset.n],ok=+b.dataset.i==q[2];b.classList.add(ok?"c":"w");if(!ok)el.querySelectorAll("button")[q[2]].classList.add("c");else{sc++;$("mqs").textContent=sc+"/6"}const p=el.querySelector("p");p.hidden=false;p.textContent=(ok?"Correto. ":"Não foi dessa vez. ")+q[3]}));
+})();
+
+</script>
+</body>
+</html>

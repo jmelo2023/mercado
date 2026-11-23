@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MACD, Bandas de Bollinger e ATR: dossiê consolidado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@600;700;800&display=swap">
+<style>
+:root{--v:#5B21FF;--p:#B320FF;--m:#FF2D8F;--o:#FF9A1F;--c:#00B8D4;--g:#00A88F;--r:#E5342A;--ink:#0B0A2A;--paper:#FFFDF8;--tint:#F1ECFF;--mute:#4B4A6B;--line:#DAD3F5;
+--d:'Sora',system-ui,sans-serif;--b:'DM Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;font:18px/1.65 var(--b);color:var(--ink);background:var(--paper)}
+:focus-visible{outline:3px solid var(--o);outline-offset:3px}
+.shell{display:grid;grid-template-columns:280px minmax(0,1fr);gap:48px;padding:0 3vw}
+nav{position:sticky;top:0;align-self:start;padding:36px 0;height:100vh;overflow:auto}
+nav b{font:800 18px var(--d);display:block;margin-bottom:16px;line-height:1.3}
+nav a{display:block;text-decoration:none;color:var(--mute);padding:7px 0 7px 14px;border-left:3px solid var(--line);font-size:15.5px}
+nav a:hover,nav a.on{color:var(--v);border-color:var(--m);background:var(--tint);font-weight:700}
+main{padding:32px 0 80px;min-width:0}
+header{position:relative;overflow:hidden;color:#fff;padding:52px 48px;border-radius:30px;background:linear-gradient(130deg,#4B14F0 0%,#A41BFF 40%,#FF2D8F 78%,#FF9A1F 100%)}
+header:after{content:"";position:absolute;right:-90px;top:-90px;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.14)}
+.eb{display:inline-block;font:700 13px var(--d);letter-spacing:.14em;text-transform:uppercase;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);padding:7px 14px;border-radius:99px;margin-bottom:16px}
+h1{font:800 clamp(34px,5vw,58px)/1.04 var(--d);letter-spacing:-.03em;margin:0 0 14px;max-width:19em;position:relative}
+header p{font-size:20px;max-width:46em;margin:0 0 22px;color:#FFF3FA;position:relative}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;position:relative}
+.kpis div{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:18px;padding:14px 18px}
+.kpis b{display:block;font:800 25px var(--d)}.kpis span{font-size:14.5px;color:#FFF3FA}
+section{padding:60px 0 6px;margin-top:40px;border-top:4px solid var(--tint)}
+.kick{font:700 13px var(--d);letter-spacing:.14em;text-transform:uppercase;color:var(--m);margin:0 0 8px}
+h2{font:800 clamp(28px,3.4vw,42px)/1.1 var(--d);letter-spacing:-.025em;margin:0 0 10px}
+h3{font:700 22px var(--d);margin:34px 0 8px}h4{font:700 18px var(--d);margin:0 0 6px}
+.sub{color:var(--mute);font-size:19px;max-width:62em;margin:0 0 26px}p{max-width:75em}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:#fff;border:2px solid var(--line);border-radius:22px;padding:24px;border-top:8px solid var(--v)}
+.card:nth-child(2n){border-top-color:var(--m)}.card:nth-child(3n){border-top-color:var(--o)}
+.card p,.card li{font-size:16.5px;margin:0 0 8px}.card ul{margin:6px 0 0;padding-left:20px}
+.big{font:800 28px var(--d);background:linear-gradient(90deg,var(--v),var(--m));-webkit-background-clip:text;background-clip:text;color:transparent;display:block}
+.note{background:#FFF0D1;border-left:6px solid var(--o);border-radius:0 16px 16px 0;padding:14px 20px;margin:20px 0;font-size:16.5px;max-width:82em}
+.note.v{background:var(--tint);border-color:var(--v)}.note.r{background:#FFE3E0;border-color:var(--r)}.note.g{background:#D9F5EE;border-color:var(--g)}
+.tw{overflow-x:auto;border:2px solid var(--line);border-radius:18px;background:#fff;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:16px;min-width:760px}
+th{text-align:left;padding:12px 16px;background:var(--ink);color:#fff;font:700 15px var(--d)}td{padding:11px 16px;border-top:1px solid var(--line);vertical-align:top}
+.ok{color:var(--g);font-weight:700}.no{color:var(--r);font-weight:700}.na{color:#999}
+.fig{background:#fff;border:2px solid var(--line);border-radius:24px;padding:22px;margin:20px 0;box-shadow:0 14px 40px rgba(91,33,255,.08)}
+.fig svg{width:100%;height:auto;display:block}.fig h4{font:800 22px var(--d)}.cap{color:var(--mute);font-size:16px;margin:0 0 10px;max-width:80em}
+.lg{display:flex;gap:16px;flex-wrap:wrap;font-size:14.5px;color:var(--mute);margin:0 0 8px}.lg i{display:inline-block;width:20px;height:4px;margin-right:6px;vertical-align:middle;border-radius:2px}.lg em{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;font-style:normal;border-radius:3px}
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--line);border-radius:16px;overflow:hidden;margin-top:14px}
+.rules div{background:#fff;padding:12px 16px;font-size:15.5px}.rules b{display:block;color:var(--m);font:700 14px var(--d);margin-bottom:2px}
+.tool{background:linear-gradient(135deg,#F1ECFF,#FFE9F4);border-radius:24px;padding:26px;margin:20px 0}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:16px}
+.ctl label{display:block;font:700 14.5px var(--d)}.ctl input[type=range]{width:100%;accent-color:var(--m)}
+select,input[type=number]{font:500 16px var(--mono);padding:9px 10px;border:2px solid var(--v);border-radius:10px;background:#fff;width:100%}
+button.pb,.btn{font:700 15px var(--d);padding:10px 18px;border-radius:99px;border:2px solid var(--v);background:#fff;color:var(--v);cursor:pointer}
+button.pb:hover,button.pb.on,.btn{background:var(--v);color:#fff}
+.stat{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0 0}.stat div{background:#fff;border-radius:14px;padding:10px 16px;font-size:15.5px;border:2px solid var(--line)}.stat b{font:800 22px var(--d);display:block;color:var(--v)}
+.chk{list-style:none;padding:0;margin:0;background:#fff;border:2px solid var(--line);border-radius:18px;overflow:hidden}
+.chk li{padding:13px 16px 13px 48px;border-top:1px solid var(--line);position:relative}.chk li:first-child{border:0}
+.chk input{position:absolute;left:16px;top:17px;width:18px;height:18px;accent-color:var(--v)}.chk input:checked+label{color:var(--mute);text-decoration:line-through}
+.cond{list-style:none;margin:10px 0 0;padding:0;font-size:16px}.cond li{padding:7px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:30px 1fr}
+.pre{background:#0B0A2A;color:#E8E6FF;border-radius:18px;padding:20px 22px;overflow:auto;font:500 13.5px/1.6 var(--mono);max-height:620px;white-space:pre;tab-size:3}
+.cp{margin:10px 0}
+code{font:500 .9em var(--mono);background:var(--tint);padding:1px 6px;border-radius:6px}
+details{background:#fff;border:2px solid var(--line);border-radius:16px;margin:10px 0}summary{cursor:pointer;padding:14px 20px;font:700 17px var(--d)}details>div{padding:0 20px 16px}
+footer{margin-top:60px;padding-top:20px;border-top:4px solid var(--tint);font-size:15px;color:var(--mute);max-width:90em}
+.ctlbar{position:sticky;top:0;z-index:5;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 18px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:16px 0;font-size:15.5px}
+.ctlbar label{display:flex;gap:7px;align-items:center;cursor:pointer}.ctlbar input{width:18px;height:18px;accent-color:var(--v)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}.setup{margin-bottom:20px}
+.tag{display:inline-block;font:700 12.5px var(--d);padding:3px 10px;border-radius:99px;background:var(--tint);color:var(--v);margin:0 6px 6px 0}
+.menu-btn,.nav-bg{display:none}
+@media(max-width:900px){.shell{display:block;padding:0 16px}header{padding:34px 22px;border-radius:22px}.g2,.g3,.g4,.rules,.kpis{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}
+button.menu-btn{display:flex;position:fixed;top:12px;right:12px;z-index:40;width:48px;height:48px;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#fff;border:2px solid var(--v);border-radius:12px;box-shadow:0 4px 14px rgba(0,40,70,.25);cursor:pointer}
+.menu-btn i{display:block;width:22px;height:3px;background:var(--ink);border-radius:2px;transition:transform .25s,opacity .2s}
+.menu-btn.open i:nth-child(1){transform:translateY(9px) rotate(45deg)}.menu-btn.open i:nth-child(2){opacity:0}.menu-btn.open i:nth-child(3){transform:translateY(-9px) rotate(-45deg)}
+nav{position:fixed;top:0;right:0;z-index:30;width:min(84vw,330px);height:100%;height:100dvh;padding:76px 22px 30px;background:#fff;box-shadow:-8px 0 30px rgba(0,40,70,.25);transform:translateX(105%);visibility:hidden;transition:transform .25s,visibility 0s .25s}
+nav.open{transform:none;visibility:visible;transition:transform .25s}nav a{padding:12px 0 12px 14px}
+.nav-bg{display:block;position:fixed;inset:0;z-index:25;background:rgba(5,25,35,.5);opacity:0;pointer-events:none;transition:opacity .25s}.nav-bg.open{opacity:1;pointer-events:auto}
+body.noscroll{overflow:hidden}main{padding-top:56px}.ctlbar{top:60px}}
+@media print{nav,.menu-btn,.nav-bg,.ctlbar{display:none}.shell{display:block}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.cta-top{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin:0 0 20px;padding:22px 28px;border-radius:20px;color:#fff;background:linear-gradient(120deg,#5B21FF 0%,#B320FF 35%,#FF2D8F 70%,#FF9A1F 100%);box-shadow:0 14px 40px rgba(91,33,255,.35)}
+.cta-top:before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:ctaShine 3.6s infinite}
+@keyframes ctaShine{0%{left:-60%}60%,100%{left:130%}}
+.cta-top div{position:relative;max-width:60ch}
+.cta-top b{display:block;font:800 clamp(20px,2.4vw,28px)/1.2 var(--serif);margin-bottom:4px}
+.cta-top span{font-size:16.5px;color:#FFF3FA}
+.cta-btn{position:relative;display:inline-flex;align-items:center;gap:10px;background:#FFE400;color:#2A1500;text-decoration:none;font:800 18px/1 var(--sans);padding:17px 28px;border-radius:999px;box-shadow:0 0 0 0 rgba(255,228,0,.8),0 10px 24px rgba(0,0,0,.3);animation:ctaPulse 2s infinite;transition:transform .2s}
+.cta-btn:hover{transform:translateY(-3px) scale(1.04);color:#2A1500}
+.cta-btn i{font-style:normal;font-size:22px}
+@keyframes ctaPulse{70%{box-shadow:0 0 0 16px rgba(255,228,0,0),0 10px 24px rgba(0,0,0,.3)}100%{box-shadow:0 0 0 0 rgba(255,228,0,0),0 10px 24px rgba(0,0,0,.3)}}
+@media(max-width:900px){.cta-top{padding:20px 18px;margin-top:44px}.cta-btn{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.cta-top:before,.cta-btn{animation:none}}
+@media print{.cta-top{display:none}}
+
+</style>
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button><div class="nav-bg" id="navBg"></div>
+<div class="shell">
+<nav id="menu" aria-label="Seções">
+<b>ESTUDOS</b>
+<a href="https://jmelo2023.github.io/mercado/">HOME</a>
+<a href="https://jmelo2023.github.io/mercado/laboratorio.html">LABORATÓRIO</a>
+<a href="https://jmelo2023.github.io/mercado/educacao-renda-variavel.html">EDUCAÇÃO</a>
+<a href="https://jmelo2023.github.io/mercado/setups-indicadores-eas.html">SETUPS</a>
+<a href="https://jmelo2023.github.io/mercado/daytrade.html">DAY TRADE</a>
+
+<b>MACD · Bollinger · ATR</b><a href="#visao">1. Visão geral</a><a href="#macd">2. MACD</a><a href="#bb">3. Bandas de Bollinger</a><a href="#atr">4. ATR</a><a href="#casos">5. Casos integrados</a><a href="#calc">6. Calculadora WIN</a><a href="#pesq">7. Pesquisa e validação</a><a href="#audit">8. Auditoria dos arquivos</a><a href="#refs">9. Fontes</a></nav>
+<main>
+<header><span class="eb">Dossiê de estudo · versão consolidada</span>
+<h1>MACD, Bandas de Bollinger e ATR: momento, volatilidade e risco em um só método</h1>
+<p>Três indicadores, três perguntas diferentes. Este dossiê reúne e refaz os seus materiais anteriores: fórmulas conferidas, gráficos calculados a partir dos CSVs, três casos auditáveis do WIN e calculadora de risco em reais.</p>
+<div class="kpis"><div><b>3 papéis</b><span>momento, volatilidade e risco</span></div><div><b>3 casos</b><span>450 barras auditáveis em CSV</span></div><div><b>R$ 0,20</b><span>por ponto do WIN, tick de 5</span></div><div><b>Sem promessa</b><span>dados sintéticos, só estudo</span></div></div></header>
+
+<section id="visao"><p class="kick">Visão geral</p><h2>Quem responde a qual pergunta</h2>
+<p class="sub">A combinação só faz sentido quando cada ferramenta tem uma função distinta. Sobrepor três indicadores que usam o mesmo preço não gera três confirmações independentes.</p>
+<div class="g3">
+<div class="card"><h4>MACD: o momento</h4><span class="big">EMA 12 − EMA 26</span><p>Mostra se o impulso recente é de alta ou de baixa e se está ganhando ou perdendo força. Não tem limites de sobrecompra e sobrevenda.</p></div>
+<div class="card"><h4>Bollinger: a volatilidade</h4><span class="big">SMA 20 ± 2σ</span><p>Diz se o preço está alto ou baixo em relação ao comportamento recente e se a volatilidade está comprimida ou expandida.</p></div>
+<div class="card"><h4>ATR: a régua de risco</h4><span class="big">True Range médio</span><p>Mede a amplitude média das barras. Serve para dimensionar o stop, exigir avanço mínimo no rompimento e comparar dias.</p></div></div>
+<div class="tw"><table><thead><tr><th>Indicador</th><th>Pergunta que responde</th><th>Saída típica</th><th>O que NÃO responde</th></tr></thead><tbody>
+<tr><td><b>MACD</b></td><td>O impulso está a favor ou contra?</td><td>Filtro de direção e de força</td><td>A direção do próximo candle</td></tr>
+<tr><td><b>Bollinger</b></td><td>O preço está esticado ou comprimido?</td><td>Contexto: compressão, expansão, faixa</td><td>Se vai reverter ou continuar</td></tr>
+<tr><td><b>ATR</b></td><td>Quanto o preço costuma andar por barra?</td><td>Distância de stop, avanço mínimo, tamanho de posição</td><td>Direção. É um indicador sem direção</td></tr></tbody></table></div>
+<div class="note r"><b>Três confirmações que não são três:</b> MACD, sinal e histograma são transformações da mesma série. Pela fórmula, o histograma cruzar zero é exatamente o mesmo evento de o MACD cruzar o sinal.</div></section>
+
+<section id="macd"><p class="kick">Indicador 1</p><h2>MACD: anatomia, leitura e parâmetros</h2>
+<div class="g3">
+<div class="card"><h4>Linha MACD</h4><p>Diferença entre a EMA rápida e a lenta. Acima de zero, a rápida está acima da lenta; abaixo, o inverso.</p></div>
+<div class="card"><h4>Linha de sinal</h4><p>EMA de 9 períodos da própria linha MACD. O cruzamento compara o impulso atual com sua suavização recente.</p></div>
+<div class="card"><h4>Histograma</h4><p>MACD menos sinal. Positivo: MACD acima do sinal. Histograma positivo diminuindo não é, sozinho, sinal de venda: o preço pode seguir subindo.</p></div></div>
+<div class="tw"><table><thead><tr><th>Etapa</th><th>Fórmula</th></tr></thead><tbody>
+<tr><td>Fator da EMA</td><td><code>α = 2 ÷ (n + 1)</code></td></tr><tr><td>EMA</td><td><code>EMA(t) = α × fechamento(t) + (1 − α) × EMA(t−1)</code>, com a EMA iniciada no primeiro fechamento</td></tr>
+<tr><td>MACD, sinal e histograma</td><td><code>MACD = EMA12 − EMA26</code> · <code>Sinal = EMA9(MACD)</code> · <code>Histograma = MACD − Sinal</code></td></tr></tbody></table></div>
+<h3>Leitura operacional</h3>
+<div class="tw"><table><thead><tr><th>Evento</th><th>Leitura matemática</th><th>Uso proposto para estudo</th><th>Armadilha</th></tr></thead><tbody>
+<tr><td>MACD cruza acima do sinal</td><td>Histograma passa de negativo para positivo</td><td>Investigar retomada compradora em contexto de alta</td><td>Comprar todo cruzamento, inclusive em faixa lateral</td></tr>
+<tr><td>MACD cruza abaixo do sinal</td><td>Histograma passa de positivo para negativo</td><td>Investigar retomada vendedora em contexto de baixa</td><td>Confundir enfraquecimento local com nova tendência</td></tr>
+<tr><td>MACD cruza zero</td><td>A EMA rápida cruza a lenta</td><td>Filtro direcional</td><td>Esperar a confirmação e entrar depois do grande deslocamento</td></tr>
+<tr><td>Preço e MACD divergem</td><td>Topo maior no preço e topo menor no MACD (ou o espelho)</td><td>Preparar cenário alternativo e exigir confirmação estrutural</td><td>Antecipar a reversão só pela divergência</td></tr></tbody></table></div>
+<div class="note"><b>Divergência sem olhar o futuro:</b> defina antes quantas barras à esquerda e à direita confirmam um topo ou fundo. Um pivô que exige duas barras futuras só pode ser usado depois delas. Entrar no próprio extremo cria viés de antecipação.</div>
+<h3>Parâmetros: não existe configuração universal</h3>
+<div class="tw"><table><thead><tr><th>Configuração</th><th>Papel</th><th>Compromisso a testar</th></tr></thead><tbody>
+<tr><td>12 / 26 / 9</td><td>Referência convencional</td><td>Ponto de comparação, não garantia de adequação</td></tr><tr><td>8 / 17 / 5</td><td>Mais rápida</td><td>Mais sensibilidade contra mais giro e custos</td></tr>
+<tr><td>5 / 13 / 4</td><td>Muito rápida</td><td>Fragilidade em ruído e slippage</td></tr><tr><td>19 / 39 / 9</td><td>Mais lenta</td><td>Mais suavização contra entrada mais tardia</td></tr></tbody></table></div>
+<div class="fig"><h4>MACD em uma série de 192 barras (macd_data.json)</h4><p class="cap">Triângulos: cruzamentos MACD × sinal. Círculos brancos: passagens pela linha zero. Os valores foram recalculados na página a partir dos fechamentos e conferidos com as listas do arquivo.</p><div id="f-macd"></div><div class="stat" id="s-macd"></div></div>
+<div class="note v"><b>Artefato de início:</b> o primeiro “cruzamento de alta” da lista (barra 1) nasce da inicialização das EMAs no primeiro fechamento, e não de uma mudança de impulso. Por isso as séries precisam de aquecimento antes do trecho analisado.</div></section>
+
+<section id="bb"><p class="kick">Indicador 2</p><h2>Bandas de Bollinger: volatilidade e posição</h2>
+<div class="g3">
+<div class="card"><h4>Banda central</h4><p>Média móvel simples de 20 períodos, que descreve a tendência intermediária do trecho.</p></div>
+<div class="card"><h4>Bandas externas</h4><p>Média ± 2 desvios-padrão da mesma janela. Aqui, o desvio-padrão populacional (divisão por n).</p></div>
+<div class="card"><h4>%b e BandWidth</h4><p><code>%b = (fechamento − inferior) ÷ (superior − inferior)</code>. <code>BandWidth = (superior − inferior) ÷ média × 100</code>.</p></div></div>
+<div class="note"><b>Toque na banda não é sinal.</b> Um fechamento na banda superior indica preço relativamente alto. Em tendência, o preço pode andar junto da banda externa por muitas barras (<i>walking the bands</i>). Dois desvios também não equivalem a 95% de probabilidade: a distribuição dos preços não é normal.</div>
+<div class="tw"><table><thead><tr><th>Observação</th><th>Leitura matemática</th><th>Uso proposto</th><th>Armadilha</th></tr></thead><tbody>
+<tr><td>Bandas estreitas</td><td>BandWidth baixo em relação ao histórico recente</td><td>Preparar plano para expansão. Não prever direção</td><td>Entrar antes de um gatilho objetivo</td></tr>
+<tr><td>Fechamento fora da banda</td><td>Preço além de média ± k desvios</td><td>Investigar continuação, com stop objetivo</td><td>Assumir reversão automática</td></tr>
+<tr><td>%b perto de 1 ou de 0</td><td>Preço no topo ou no fundo do canal</td><td>Em tendência, continuação; em faixa, possível exaustão</td><td>Vender todo toque superior ou comprar todo toque inferior</td></tr>
+<tr><td>Retorno à média</td><td>Preço volta à banda central</td><td>Alvo de referência em reversão em faixa</td><td>Tratar a média como suporte infalível</td></tr></tbody></table></div>
+<h3>Padrões M e W</h3>
+<p>No W, o primeiro fundo fica fora ou junto da banda inferior, o preço volta à média e o segundo fundo se mantém <b>acima</b> da banda inferior. A confirmação proposta é o rompimento de uma resistência, e não o segundo fundo em si. O M é o espelho.</p>
+<div class="tw"><table><thead><tr><th>Configuração</th><th>Papel</th><th>Compromisso a testar</th></tr></thead><tbody>
+<tr><td>20 / 2</td><td>Referência convencional</td><td>Ponto de comparação</td></tr><tr><td>10 / 1,9</td><td>Mais rápida</td><td>Mais sensibilidade contra mais ruído e giro</td></tr>
+<tr><td>20 / 2,5</td><td>Bandas mais largas</td><td>Menos toques, entradas possivelmente mais tardias</td></tr><tr><td>50 / 2,1</td><td>Mais lenta</td><td>Mais suavização contra menor responsividade</td></tr></tbody></table></div>
+<div class="fig"><h4>Squeeze e expansão (caso 1, barras 30 a 149)</h4><p class="cap">O painel inferior mostra o BandWidth e o percentil 20 das barras válidas anteriores à barra 100. Os números marcados identificam a compressão mais forte e o primeiro fechamento fora da banda superior.</p><div id="f-bb"></div><div id="l-bb"></div></div></section>
+
+<section id="atr"><p class="kick">Indicador 3</p><h2>ATR: a régua de risco</h2>
+<div class="g2">
+<div class="card"><h4>True Range</h4><p><code>TR = máx( máxima − mínima, |máxima − fechamento anterior|, |fechamento anterior − mínima| )</code></p><p>Inclui o gap em relação ao fechamento anterior, e por isso é mais completo que a simples amplitude da barra.</p></div>
+<div class="card"><h4>ATR</h4><p>Média do True Range ao longo de n barras (14 no padrão). Nos CSVs, a média é a de Wilder: <code>ATR(t) = ATR(t−1) + (TR(t) − ATR(t−1)) ÷ 14</code>.</p><p>O ATR não indica direção: apenas o tamanho do movimento típico.</p></div></div>
+<div class="note r"><b>Cuidado com a plataforma:</b> o ATR nativo do MetaTrader é calculado com média simples do True Range, enquanto a versão original de Wilder (e a do TradingView) usa suavização exponencial. Os valores diferem, principalmente depois de barras grandes. O gráfico abaixo mostra as duas versões no mesmo trecho.</div>
+<div class="fig"><h4>Wilder e média simples no caso 2 (barras 20 a 149)</h4><div id="f-atr"></div></div>
+<div class="tw"><table><thead><tr><th>Uso do ATR</th><th>Como entra na regra</th><th>Cuidado</th></tr></thead><tbody>
+<tr><td>Distância do stop</td><td>Stop = entrada ∓ k × ATR (exemplo: k = 1,5). Arredonde ao tick</td><td>Stop por ATR e stop estrutural são experimentos separados</td></tr>
+<tr><td>Tamanho da posição</td><td>Contratos = risco em R$ ÷ (stop em pontos × valor do ponto + custos)</td><td>Stop mais largo exige menos contratos, e não mais risco</td></tr>
+<tr><td>Avanço mínimo no rompimento</td><td>Exigir fechamento a pelo menos 0,5 × ATR além do nível</td><td>Limiar a calibrar no seu ativo e tempo gráfico</td></tr>
+<tr><td>Filtro de volatilidade</td><td>Operar só se o ATR estiver dentro de uma faixa definida antes</td><td>Faixa definida olhando o futuro é viés</td></tr>
+<tr><td>Trailing</td><td>Subir o stop a k × ATR da máxima desde a entrada</td><td>Em lateral, o trailing devolve ganhos</td></tr></tbody></table></div>
+<div class="tool"><h4 style="margin-top:0">Stop por ATR em pontos e reais</h4><div class="ctl"><label>Caso<select id="ac"><option value="caso1">Caso 1</option><option value="caso2">Caso 2</option><option value="caso3">Caso 3</option></select></label><label>Barra de decisão<input id="ab" type="number" value="100" min="20" max="148"></label><label>Múltiplo k: <span id="akv">1,5</span><input id="ak" type="range" min="0.5" max="3" step="0.1" value="1.5"></label></div><div class="stat" id="as"></div></div></section>
+
+<section id="casos"><p class="kick">Integração</p><h2>Três casos com os três indicadores</h2>
+<p class="sub">Squeeze, rompimento, momento e régua de risco em barras de 1 minuto sintéticas do WIN. Decisão no fechamento da barra 100, entrada na abertura da barra 101, stop de 1,5 × ATR (arredondado para cima ao tick de 5 pontos) e alvo de 2R. Se stop e alvo caem na mesma barra, o simulador assume o stop primeiro.</p>
+<div class="note"><b>Os números abaixo são calculados na página,</b> a partir das barras do CSV. As condições de cada setup são avaliadas no ponto de decisão e mostram o que de fato se cumpre. Os casos foram construídos para ensino: contar vitórias e derrotas aqui não gera taxa de acerto nem expectativa.</div>
+<div class="ctlbar"><label><input type="checkbox" id="hideOut"> Ocultar desfecho (mostra só até a barra de decisão)</label></div>
+<div id="cases"></div>
+<h3>Resumo dos três casos</h3><div class="tw"><table id="tcases" style="min-width:900px"></table></div></section>
+
+<section id="calc"><p class="kick">Risco em reais</p><h2>Calculadora do WIN</h2>
+<p class="sub">Valor do ponto fixo em R$ 0,20 (contrato mini de Ibovespa; tick de 5 pontos = R$ 1). Margem não é perda máxima: a operação pode ter perdas maiores que o stop em gaps ou baixa liquidez.</p>
+<div class="tool"><div class="ctl"><label>Capital (R$)<input id="kc" type="number" value="10000" min="0" step="500"></label><label>Risco por operação (%)<input id="kp" type="number" value="0.5" min="0" step="0.1"></label><label>Stop (pontos)<input id="ks" type="number" value="65" min="5" step="5"></label><label>Taxas ida e volta por contrato (R$)<input id="kt" type="number" value="0.5" min="0" step="0.1"></label><label>Slippage total (ticks)<input id="kl" type="number" value="2" min="0" step="1"></label><label>Alvo em R<input id="kr" type="number" value="2" min="0.5" step="0.5"></label></div>
+<button class="pb" id="kuse" type="button">Usar o stop do ATR calculado acima</button><div class="stat" id="kout"></div></div>
+<div class="tw"><table><tbody><tr><td><code>Orçamento = capital × percentual ÷ 100</code></td></tr><tr><td><code>Custo = taxas + ticks de slippage × R$ 1</code></td></tr><tr><td><code>Risco por contrato = stop × R$ 0,20 + custo</code> · <code>Quantidade = piso(orçamento ÷ risco)</code></td></tr><tr><td><code>Acerto de equilíbrio = perda líquida ÷ (perda líquida + ganho líquido)</code></td></tr></tbody></table></div></section>
+
+<section id="pesq"><p class="kick">Pesquisa séria</p><h2>Como saber se existe vantagem</h2>
+<p class="sub">Nada aqui é backtest de mercado real. O roteiro separa uma hipótese visual de uma evidência operacional.</p>
+<div class="g3">
+<div class="card"><h4>1. Especificar</h4><p>Ativo, série, fuso, regra de rolagem, parâmetros, entrada, stop, alvo, zeragem e limites de posição.</p></div>
+<div class="card"><h4>2. Preparar dados</h4><p>Barras ausentes ou duplicadas, mudança de contrato e reinício das médias entre sessões documentados.</p></div>
+<div class="card"><h4>3. Simular execução</h4><p>Sinal no fechamento não é execução no mesmo preço. Incluir taxas, spread, slippage e a premissa conservadora de stop primeiro.</p></div>
+<div class="card"><h4>4. Separar períodos</h4><p>Desenvolvimento, validação e teste final em ordem cronológica. Ajustar parâmetros só nas etapas permitidas.</p></div>
+<div class="card"><h4>5. Medir robustez</h4><p>Parâmetros vizinhos, regimes, horários, custos maiores e atraso de uma barra. Evitar escolher só o melhor gráfico.</p></div>
+<div class="card"><h4>6. Validar adiante</h4><p>Simulação em tempo real e conferência de aderência às regras antes de qualquer risco financeiro.</p></div></div>
+<div class="tw"><table><thead><tr><th>Métrica</th><th>O que registrar</th><th>O que ela não garante</th></tr></thead><tbody>
+<tr><td>Expectativa líquida</td><td>Média do resultado após custos, em R e em dinheiro</td><td>Persistência no futuro</td></tr><tr><td>Profit factor</td><td>Ganhos líquidos ÷ módulo das perdas líquidas</td><td>Robustez com poucas operações</td></tr>
+<tr><td>Drawdown máximo</td><td>Maior queda de pico a vale da curva de capital</td><td>A pior perda futura possível</td></tr><tr><td>Acerto e payoff</td><td>Acerto junto da razão ganho médio ÷ perda média</td><td>Rentabilidade, se vistos isoladamente</td></tr></tbody></table></div>
+<div class="note v"><b>Experimento que isola cada indicador:</b> compare a mesma regra de preço sem indicador, com filtro de BandWidth, com filtro do MACD e com filtro de ATR. Mantenha custos, horários e dimensionamento iguais para medir o valor incremental de cada um.</div>
+<h3>Erros que distorcem a leitura</h3>
+<div class="g2"><div class="card"><ul><li><b>Comprar todo cruzamento:</b> em faixa lateral, os sinais se invertem rápido.</li><li><b>Chamar MACD alto de sobrecompra:</b> não há limite fixo.</li><li><b>Ignorar a escala:</b> o MACD está na unidade do preço e não compara ativos diferentes.</li></ul></div>
+<div class="card"><ul><li><b>Vender todo toque superior:</b> toque não é reversão.</li><li><b>Confundir squeeze com direção:</b> compressão só indica expansão possível.</li><li><b>Operar sinal aberto:</b> use candle encerrado ou teste a decisão intrabar à parte.</li></ul></div></div>
+<h3>Checklist</h3><ul class="chk" id="ck"></ul></section>
+
+<section id="audit"><p class="kick">Transparência</p><h2>Auditoria dos seus arquivos</h2>
+<p class="sub">Ao ler os arquivos, conferi os números. O que bateu e o que não bateu:</p>
+<div class="g2"><div class="card"><h4>O que bateu</h4><ul><li>MACD, sinal e ATR dos CSVs coincidem com o recálculo a partir de abertura, máxima, mínima e fechamento, com diferença zero.</li><li>As séries do <code>macd_data.json</code> coincidem com o recálculo, e as listas de cruzamentos foram reproduzidas.</li><li>O atlas de cinco casos (outro arquivo) também reproduz entradas, stops e resultados.</li></ul></div>
+<div class="card"><h4>O que não bateu</h4><ul><li>Os valores impressos no HTML antigo dos três casos (entrada, ATR, stop e resultado) não coincidem com as barras do CSV correspondente. Esta página usa o CSV como fonte da verdade.</li><li>O ATR dos CSVs é o de Wilder. O ATR nativo do MetaTrader é diferente.</li></ul></div></div>
+<div class="tw"><table><thead><tr><th>Caso</th><th>HTML antigo: entrada · ATR · stop · resultado</th><th>Calculado do CSV nesta página</th></tr></thead><tbody id="aud"></tbody></table></div></section>
+
+<section id="refs"><p class="kick">Fontes</p><h2>Fontes e limites</h2>
+<div class="g2"><div class="card"><h4>Fontes consultadas nos materiais originais</h4><ul>
+<li><a href="https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/macd">Fidelity: MACD</a></li>
+<li><a href="https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/macd-moving-average-convergence-divergence-oscillator">StockCharts: MACD</a> e <a href="https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/macd-histogram">histograma</a></li>
+<li><a href="https://www.bollingerbands.com/bollinger-band-rules">John Bollinger: regras</a> e <a href="https://www.bollingerbands.com/bollinger-bands">explicação oficial</a></li>
+<li><a href="https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/bollinger-bands">StockCharts: Bollinger</a> · <a href="https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/bollinger-bands">Fidelity: Bollinger</a></li>
+<li><a href="https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/atr">Fidelity: ATR</a></li>
+<li><a href="https://b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/futuro-mini-de-ibovespa.htm">B3: Futuro Mini de Ibovespa</a></li></ul></div>
+<div class="card"><h4>Fontes adicionais desta versão</h4><ul><li><a href="https://www.mql5.com/en/docs/indicators/iatr">MQL5: iATR (documentação)</a></li><li><a href="https://mql5.com/en/forum/302705">Fórum MQL5: o ATR do MetaTrader usa média simples</a></li></ul><p style="margin-top:12px"><b>Limites:</b> revisão educacional de fontes selecionadas, não revisão sistemática. Não foram validados regras tributárias, especificações atuais de contratos, horários da B3 nem eficácia estatística intradiária.</p></div></div>
+<footer>Material educacional, sem recomendação de compra ou venda. Todos os preços são sintéticos. Day trade com derivativos alavancados envolve risco elevado, e perdas podem superar o stop e a margem depositada. Confira contrato, horários e custos na B3 e na sua corretora.</footer></section>
+<aside class="cta-top"><div><b>Quer dominar este conteúdo na prática?</b><span>Aprenda renda variável do zero à automação: ações, opções, ETF, BDR, FII e mini contratos de índice e dólar.</span></div><a class="cta-btn" href="educacao-renda-variavel.html" target="_blank">Conheça o roteiro de aprendizado <i>→</i></a></aside>
+<h3>Material educacional, sem recomendação de compra ou venda. Todos os valores de exemplo são hipotéticos. Day trade com derivativos envolve risco elevado de perda, inclusive acima do capital alocado. Confira as especificações do contrato, horários e margens vigentes na B3 e na sua corretora antes de operar.</h3>
+
+</main></div>
+<script>
+const $=id=>document.getElementById(id);
+const ema=(a,n,k)=>{k=k||2/(n+1);const o=[a[0]];for(let i=1;i<a.length;i++)o.push(a[i]*k+o[i-1]*(1-k));return o};
+const sma=(a,n)=>a.map((_,i)=>i<n-1?null:a.slice(i-n+1,i+1).reduce((x,y)=>x+y,0)/n);
+const fmt=(n,d)=>n.toLocaleString("pt-BR",{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
+const mkB=rows=>rows.map(r=>({o:r[0],h:r[1],l:r[2],c:r[3]}));
+const pctRank=(a,x)=>a.filter(v=>v<x).length/a.length;
+function IND(B,P){P=Object.assign({bb:20,k:2,f:12,s:26,g:9,atr:14},P||{});
+ const C=B.map(b=>b.c),H=B.map(b=>b.h),L=B.map(b=>b.l),O=B.map(b=>b.o);
+ const m=sma(C,P.bb),sd=C.map((_,i)=>i<P.bb-1?null:Math.sqrt(C.slice(i-P.bb+1,i+1).reduce((x,y)=>x+(y-m[i])**2,0)/P.bb));
+ const up=m.map((v,i)=>v==null?null:v+P.k*sd[i]),lo=m.map((v,i)=>v==null?null:v-P.k*sd[i]),bw=m.map((v,i)=>v==null?null:(up[i]-lo[i])/v*100);
+ const e26=ema(C,P.s),mc=ema(C,P.f).map((v,i)=>v-e26[i]),sg=ema(mc,P.g),hs=mc.map((v,i)=>v-sg[i]);
+ const tr=C.map((_,i)=>i?Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(C[i-1]-L[i])):H[i]-L[i]);
+ return{O,H,L,C,m,sd,up,lo,bw,mc,sg,hs,tr,atr:ema(tr,P.atr,1/P.atr),atrS:sma(tr,P.atr),e9:ema(C,9),n:C.length}}
+function sim(D,dec,lado,dist,R){const en=D.O[dec+1],st=en-lado*dist,tg=en+lado*R*dist;
+ for(let i=dec+1;i<D.n;i++){const hs=lado>0?D.L[i]<=st:D.H[i]>=st,ht=lado>0?D.H[i]>=tg:D.L[i]<=tg;
+  if(hs)return{en,st,tg,res:-dist,why:"stop",k:i};if(ht)return{en,st,tg,res:R*dist,why:"alvo",k:i}}
+ return{en,st,tg,res:(D.C[D.n-1]-en)*lado,why:"fim da série",k:D.n-1}}
+const TICK=5,PT=0.2;
+const ceilTick=x=>Math.ceil(x/TICK-1e-9)*TICK;
+
+/* ---------- gráfico multipainel ---------- */
+function chart(D,o){const a=o.a,b=o.b,n=b-a+1,x0=66,pw=924,st=pw/n,X=i=>x0+(i-a+.5)*st,hide=o.hide==null?b:Math.min(o.hide,b);
+ const pan=o.panels||[];const vis=(arr,i)=>i<=hide?arr[i]:null;
+ let vals=[];for(let i=a;i<=b;i++){vals.push(D.H[i],D.L[i]);if(o.bb&&D.up[i]!=null)vals.push(D.up[i],D.lo[i])}(o.lv||[]).forEach(l=>vals.push(l.v));
+ const mn=Math.min(...vals),mx=Math.max(...vals),Y=v=>66+(mx-v)/(mx-mn)*214;let g="",top=340;
+ for(let k=0;k<=3;k++){const v=mn+(mx-mn)*k/3;g+=`<line x1="${x0}" x2="994" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEE9FB"/><text x="${x0-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="#4B4A6B">${fmt(v,o.dec||0)}</text>`}
+ const P=(arr,f)=>{let d="",s=0;for(let i=a;i<=hide;i++){if(arr[i]==null)continue;d+=(s?"L":"M")+X(i).toFixed(1)+" "+f(arr[i]).toFixed(1)+" ";s=1}return d};
+ if(o.bb){let u="",l="";for(let i=a;i<=hide;i++)if(D.up[i]!=null){u+=(u?"L":"M")+X(i).toFixed(1)+" "+Y(D.up[i]).toFixed(1);l=`L${X(i).toFixed(1)} ${Y(D.lo[i]).toFixed(1)}`+l}
+  g+=`<path d="${u}${l}Z" fill="#1565E0" opacity=".08"/><path d="${P(D.up,Y)}" fill="none" stroke="#1565E0" stroke-width="1.4"/><path d="${P(D.lo,Y)}" fill="none" stroke="#1565E0" stroke-width="1.4"/><path d="${P(D.m,Y)}" fill="none" stroke="#1565E0" stroke-width="1.3" stroke-dasharray="5 4"/>`}
+ for(let i=a;i<=hide;i++){const u=D.C[i]>=D.O[i],c=u?"#00A88F":"#E5342A";g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${Y(D.H[i])}" y2="${Y(D.L[i])}" stroke="${c}" stroke-width="1.2"/><rect x="${X(i)-st*.3}" y="${Y(Math.max(D.O[i],D.C[i]))}" width="${st*.6}" height="${Math.max(1.4,Math.abs(Y(D.O[i])-Y(D.C[i])))}" fill="${c}"/>`}
+ if(o.e9)g+=`<path d="${P(D.e9,Y)}" fill="none" stroke="#FF9A1F" stroke-width="2.2"/>`;
+ (o.lv||[]).forEach(l=>{const xs=X(l.from==null?a:l.from);g+=`<line x1="${xs}" x2="994" y1="${Y(l.v)}" y2="${Y(l.v)}" stroke="${l.c}" stroke-width="1.8" ${l.dash?'stroke-dasharray="7 5"':""}/><text x="990" y="${Y(l.v)+(l.p=="d"?15:-5)}" text-anchor="end" font-size="12.5" font-weight="700" fill="${l.c}">${l.l} ${fmt(l.v,o.dec||0)}</text>`});
+ if(o.dc!=null)g+=`<line x1="${X(o.dc)}" x2="${X(o.dc)}" y1="16" y2="${top-12}" stroke="#5B21FF" stroke-width="1.4" stroke-dasharray="4 4"/><text x="${X(o.dc)+5}" y="28" font-size="12.5" font-weight="700" fill="#5B21FF">decisão</text>`;
+ for(let i=a;i<=b;i++)if((i-a)%10==0)g+=`<line x1="${X(i)-st/2}" x2="${X(i)-st/2}" y1="16" y2="${top-12}" stroke="#F3F0FC"/>`;
+ const col={buy:"#00A88F",sell:"#E5342A",avoid:"#F59E0B",info:"#1565E0"};
+ (o.mk||[]).forEach((m,q)=>{const i=m.i,tp=m.t=="sell"||m.top,sk=o.mk.slice(0,q).filter(z=>Math.abs(z.i-i)<=2&&((z.t=="sell"||!!z.top)==tp)).length*26,y=tp?Y(D.H[i])-24-sk:Y(D.L[i])+24+sk,x=X(i);if(i>hide)return;
+  g+=`<line x1="${x}" x2="${x}" y1="${tp?Y(D.H[i])-3:Y(D.L[i])+3}" y2="${y}" stroke="${col[m.t]}" stroke-width="1.5"/>`;
+  g+=m.t=="avoid"?`<rect x="${x-10}" y="${y-10}" width="20" height="20" fill="${col.avoid}" transform="rotate(45 ${x} ${y})"/>`:m.t=="info"?`<rect x="${x-11}" y="${y-11}" width="22" height="22" rx="3" fill="${col.info}"/>`:`<circle cx="${x}" cy="${y}" r="12" fill="${col[m.t]}"/>`;
+  g+=`<text x="${x}" y="${y+5}" font-size="14" font-weight="700" text-anchor="middle" fill="${m.t=="avoid"?"#0B0A2A":"#fff"}">${q+1}</text>`});
+ pan.forEach((p,k)=>{const t=top+k*156,h=110;let s="";const rg=[];for(let i=a;i<=b;i++)rg.push(i);
+  if(p=="macd"){const all=[];for(let i=a;i<=b;i++)all.push(D.mc[i],D.sg[i],D.hs[i]);const lo=Math.min(...all),hi=Math.max(...all),YM=v=>t+(hi-v)/(hi-lo)*h;
+   s+=`<text x="${x0}" y="${t-8}" font-size="12.5" font-weight="700" fill="#4B4A6B">MACD (${o.lm||"12, 26, 9"})</text><line x1="${x0}" x2="994" y1="${YM(0)}" y2="${YM(0)}" stroke="#B9B0E8"/><text x="${x0-6}" y="${YM(0)+4}" font-size="12" text-anchor="end" fill="#4B4A6B">0</text>`;
+   for(let i=a;i<=hide;i++){const v=D.hs[i],pv=i>a?D.hs[i-1]:v,c=v>=0?(v>=pv?"#00A88F":"#7FD9CD"):(v<=pv?"#E5342A":"#F5A29B");s+=`<rect x="${X(i)-st*.32}" y="${Math.min(YM(0),YM(v))}" width="${st*.64}" height="${Math.max(.6,Math.abs(YM(v)-YM(0)))}" fill="${c}"/>`}
+   s+=`<path d="${P(D.mc,YM)}" fill="none" stroke="#00A88F" stroke-width="2"/><path d="${P(D.sg,YM)}" fill="none" stroke="#E5342A" stroke-width="2"/>`;
+   (o.xm||[]).forEach(e=>{if(e.i<a||e.i>hide)return;const x=X(e.i),y=YM(D.mc[e.i]);s+=e.t=="zu"||e.t=="zd"?`<circle cx="${x}" cy="${y}" r="5.5" fill="#fff" stroke="#0B0A2A" stroke-width="2"/>`:`<path d="${e.t=="up"?`M${x} ${y-3}l-6 -11h12z`:`M${x} ${y+3}l-6 11h12z`}" fill="${e.t=="up"?"#00A88F":"#E5342A"}"/>`})}
+  if(p=="atr"){const A=[];for(let i=a;i<=b;i++){A.push(D.atr[i]);if(o.atrB)A.push(D.atrS[i]||D.atr[i])}const lo=0,hi=Math.max(...A)*1.12,YA=v=>t+(hi-v)/(hi-lo)*h;
+   s+=`<text x="${x0}" y="${t-8}" font-size="12.5" font-weight="700" fill="#4B4A6B">ATR (14) em pontos${o.atrB?" · Wilder (laranja) × média simples (violeta)":""}</text>`;for(let k2=0;k2<=2;k2++){const v=hi*k2/2;s+=`<line x1="${x0}" x2="994" y1="${YA(v)}" y2="${YA(v)}" stroke="#EEE9FB"/><text x="${x0-6}" y="${YA(v)+4}" font-size="12" text-anchor="end" fill="#4B4A6B">${fmt(v)}</text>`}
+   s+=`<path d="${P(D.atr,YA)}" fill="none" stroke="#FF9A1F" stroke-width="2.4"/>`;if(o.atrB)s+=`<path d="${P(D.atrS,YA)}" fill="none" stroke="#5B21FF" stroke-width="2" stroke-dasharray="6 4"/>`}
+  if(p=="bw"){const A=[];for(let i=a;i<=b;i++)if(D.bw[i]!=null)A.push(D.bw[i]);const hi=Math.max(...A)*1.1,YB=v=>t+(hi-v)/hi*h;
+   s+=`<text x="${x0}" y="${t-8}" font-size="12.5" font-weight="700" fill="#4B4A6B">BandWidth (%)${o.bwp!=null?" · linha tracejada: percentil 20 das barras anteriores":""}</text>`;for(let k2=0;k2<=2;k2++){const v=hi*k2/2;s+=`<line x1="${x0}" x2="994" y1="${YB(v)}" y2="${YB(v)}" stroke="#EEE9FB"/><text x="${x0-6}" y="${YB(v)+4}" font-size="12" text-anchor="end" fill="#4B4A6B">${fmt(v,2)}</text>`}
+   s+=`<path d="${P(D.bw,YB)}" fill="none" stroke="#FF2D8F" stroke-width="2.4"/>`;if(o.bwp!=null)s+=`<line x1="${x0}" x2="994" y1="${YB(o.bwp)}" y2="${YB(o.bwp)}" stroke="#5B21FF" stroke-width="1.6" stroke-dasharray="6 4"/>`}
+  g+=s});
+ const H2=top+pan.length*156+10;for(let i=a;i<=b;i++)if((i-a)%10==0)g+=`<text x="${X(i)-st/2+3}" y="${H2}" font-size="12" fill="#4B4A6B">${i}</text>`;
+ return`<svg viewBox="0 0 1000 ${H2+10}" role="img" aria-label="${o.al||"Gráfico"}">${g}</svg>`}
+const LBL={buy:"Compra",sell:"Venda",avoid:"Evitar",info:"Observação"};
+const legend=mk=>`<ol class="mkl" style="list-style:none;margin:12px 0 0;padding:0">${mk.map((m,n)=>`<li style="display:grid;grid-template-columns:36px 1fr;padding:8px 0;border-top:1px solid #DAD3F5;font-size:16px"><b style="color:${{buy:"#00A88F",sell:"#E5342A",avoid:"#C27700",info:"#1565E0"}[m.t]}">${n+1}</b><span><b>${LBL[m.t]} · barra ${m.i}.</b> ${m.x}</span></li>`).join("")}</ol>`;
+function checklist(id,items){$(id).innerHTML=items.map((t,i)=>`<li><input type="checkbox" id="${id}${i}"><label for="${id}${i}">${t}</label></li>`).join("")}
+function conds(list){return`<ul class="cond">${list.map(c=>`<li><span class="${c.ok?"ok":"no"}">${c.ok?"✓":"✗"}</span><span>${c.t}</span></li>`).join("")}</ul>`}
+/* ---------- calculadora WIN ---------- */
+function calcWIN(p){const orc=p.cap*p.pct/100,stop=ceilTick(p.stop),custo=p.taxas+p.slip*TICK*PT,risco=stop*PT+custo,q=Math.floor(orc/risco+1e-9),ganho=stop*PT*p.R-custo,perda=stop*PT+custo;
+ return{orc,stop,custo,risco,q,ganho,perda,be:perda/(perda+ganho)}}
+/* ---------- menu ---------- */
+(()=>{const b=$("menuBtn"),n=$("menu"),g=$("navBg");const set=o=>{n.classList.toggle("open",o);g.classList.toggle("open",o);b.classList.toggle("open",o);b.setAttribute("aria-expanded",String(o));b.setAttribute("aria-label",o?"Fechar menu":"Abrir menu");document.body.classList.toggle("noscroll",o)};
+ b.addEventListener("click",()=>set(!n.classList.contains("open")));g.addEventListener("click",()=>set(false));n.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>set(false)));
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")set(false)});matchMedia("(min-width:901px)").addEventListener("change",e=>{if(e.matches)set(false)});
+ const L=[...n.querySelectorAll("a")],io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)L.forEach(l=>l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-30% 0px -60% 0px"});document.querySelectorAll("section").forEach(s=>io.observe(s))})();
+
+const DATA={"caso1":[[132000,132015,131975,132000],[132000,132020,131990,131995],[131995,132030,131980,132005],[132005,132020,132000,132010],[132010,132035,131985,132000],[132000,132030,131990,132005],[132005,132030,131980,132015],[132015,132035,131980,132005],[132005,132035,131995,132015],[132015,132030,131990,132005],[132005,132045,131995,132020],[132020,132045,132005,132030],[132030,132055,132005,132030],[132030,132050,131995,132015],[132015,132040,132010,132025],[132025,132030,132000,132020],[132020,132050,132000,132025],[132025,132055,132015,132035],[132035,132050,131995,132015],[132015,132055,132010,132035],[132035,132060,132025,132030],[132030,132055,132015,132040],[132040,132050,132020,132035],[132035,132060,132005,132030],[132030,132055,132005,132035],[132035,132055,132020,132040],[132040,132045,132020,132035],[132035,132055,132030,132040],[132040,132065,132030,132035],[132035,132045,132010,132025],[132025,132075,132010,132050],[132050,132075,132040,132050],[132050,132075,132030,132045],[132045,132060,132030,132050],[132050,132075,132040,132055],[132055,132075,132030,132045],[132045,132070,132040,132045],[132045,132060,132020,132045],[132045,132075,132030,132055],[132055,132080,132025,132035],[132035,132075,132020,132050],[132050,132075,132025,132040],[132040,132045,132025,132035],[132035,132055,132015,132050],[132050,132055,132015,132040],[132040,132065,132005,132030],[132030,132050,132025,132035],[132035,132060,132015,132040],[132040,132060,132020,132045],[132045,132050,132015,132030],[132030,132060,132010,132035],[132035,132050,132010,132035],[132035,132045,132020,132025],[132025,132035,132010,132030],[132030,132035,132020,132025],[132025,132040,131995,132020],[132020,132040,132005,132020],[132020,132030,132010,132025],[132025,132040,132020,132025],[132025,132035,132010,132015],[132015,132035,132005,132015],[132015,132040,131990,132030],[132030,132055,132000,132025],[132025,132055,132015,132035],[132035,132045,132025,132040],[132040,132065,132015,132040],[132040,132070,132035,132050],[132050,132075,132015,132035],[132035,132075,132020,132050],[132050,132060,132030,132045],[132045,132080,132020,132060],[132060,132075,132055,132060],[132060,132075,132030,132040],[132040,132055,132020,132050],[132050,132090,132040,132065],[132065,132075,132060,132065],[132065,132075,132050,132070],[132070,132095,132040,132065],[132065,132090,132045,132075],[132075,132080,132050,132075],[132075,132090,132065,132075],[132075,132110,132065,132085],[132085,132105,132055,132060],[132060,132100,132055,132080],[132080,132090,132060,132070],[132070,132095,132045,132085],[132085,132095,132060,132080],[132080,132100,132060,132075],[132075,132110,132060,132085],[132085,132095,132075,132080],[132080,132090,132065,132080],[132080,132105,132060,132075],[132075,132110,132055,132085],[132085,132095,132075,132090],[132090,132105,132065,132095],[132095,132100,132075,132090],[132090,132130,132085,132120],[132120,132155,132100,132135],[132135,132170,132115,132155],[132155,132200,132130,132185],[132185,132220,132170,132210],[132210,132230,132185,132225],[132225,132270,132215,132250],[132250,132290,132245,132275],[132275,132305,132255,132300],[132300,132330,132285,132320],[132320,132375,132300,132355],[132355,132375,132340,132360],[132360,132395,132340,132375],[132375,132395,132350,132375],[132375,132400,132350,132395],[132395,132430,132390,132405],[132405,132425,132380,132410],[132410,132445,132395,132440],[132440,132465,132430,132440],[132440,132475,132415,132460],[132460,132475,132455,132465],[132465,132490,132455,132465],[132465,132480,132440,132475],[132475,132505,132465,132490],[132490,132505,132465,132500],[132500,132530,132485,132510],[132510,132540,132495,132520],[132520,132525,132510,132520],[132520,132550,132515,132540],[132540,132565,132510,132535],[132535,132575,132530,132565],[132565,132580,132560,132565],[132565,132595,132560,132580],[132580,132615,132570,132590],[132590,132625,132570,132605],[132605,132625,132600,132605],[132605,132615,132600,132610],[132610,132650,132590,132625],[132625,132645,132620,132630],[132630,132655,132620,132650],[132650,132680,132625,132675],[132675,132695,132645,132670],[132670,132715,132655,132690],[132690,132695,132660,132685],[132685,132720,132660,132710],[132710,132725,132685,132715],[132715,132750,132705,132725],[132725,132750,132715,132740],[132740,132780,132720,132760],[132760,132775,132755,132760],[132760,132785,132750,132770],[132770,132790,132760,132770],[132770,132805,132745,132795],[132795,132825,132770,132800]],"caso2":[[132000,132015,131980,132000],[132000,132010,131990,131995],[131995,132020,131980,132000],[132000,132025,131990,132005],[132005,132030,132000,132010],[132010,132020,132000,132015],[132015,132025,131995,132005],[132005,132030,131980,132015],[132015,132030,132005,132020],[132020,132035,132010,132020],[132020,132035,132010,132025],[132025,132035,132005,132015],[132015,132030,131990,132015],[132015,132050,131990,132025],[132025,132035,132000,132010],[132010,132045,132005,132025],[132025,132050,132015,132020],[132020,132025,131995,132020],[132020,132045,131990,132015],[132015,132030,131990,132020],[132020,132035,132005,132030],[132030,132060,132010,132035],[132035,132045,132015,132040],[132040,132065,132015,132030],[132030,132045,132005,132035],[132035,132055,132025,132030],[132030,132050,132015,132040],[132040,132065,132030,132035],[132035,132065,132015,132045],[132045,132080,132040,132055],[132055,132075,132030,132045],[132045,132065,132025,132035],[132035,132065,132010,132040],[132040,132060,132020,132035],[132035,132050,132030,132040],[132040,132070,132015,132060],[132060,132080,132035,132050],[132050,132060,132020,132035],[132035,132065,132015,132045],[132045,132065,132020,132045],[132045,132050,132025,132030],[132030,132055,132005,132025],[132025,132050,132010,132025],[132025,132040,132020,132030],[132030,132040,132000,132025],[132025,132040,132010,132030],[132030,132055,132000,132025],[132025,132030,132015,132020],[132020,132025,132000,132020],[132020,132040,132010,132015],[132015,132030,131970,131995],[131995,132015,131970,132000],[132000,132025,131975,132000],[132000,132020,131985,131995],[131995,132005,131975,132000],[132000,132010,131980,131985],[131985,131995,131955,131980],[131980,132015,131975,131995],[131995,132010,131965,131985],[131985,132005,131960,131980],[131980,131990,131970,131980],[131980,132000,131965,131985],[131985,131995,131970,131985],[131985,131990,131965,131970],[131970,131995,131965,131985],[131985,132005,131965,131990],[131990,132010,131970,131990],[131990,132025,131980,132005],[132005,132035,131990,132015],[132015,132020,131990,132010],[132010,132025,131985,132005],[132005,132040,131990,132035],[132035,132040,131995,132020],[132020,132035,132005,132020],[132020,132055,132015,132035],[132035,132050,132020,132040],[132040,132045,132025,132035],[132035,132075,132015,132050],[132050,132065,132040,132045],[132045,132070,132020,132045],[132045,132060,132025,132055],[132055,132090,132035,132065],[132065,132090,132045,132060],[132060,132095,132055,132070],[132070,132075,132055,132070],[132070,132115,132055,132095],[132095,132120,132080,132105],[132105,132155,132095,132150],[132150,132195,132140,132170],[132170,132230,132165,132205],[132205,132270,132190,132245],[132245,132295,132240,132275],[132275,132315,132255,132310],[132310,132355,132300,132335],[132335,132380,132320,132365],[132365,132415,132340,132395],[132395,132410,132325,132340],[132340,132365,132255,132275],[132275,132290,132200,132220],[132220,132230,132120,132145],[132145,132165,132080,132085],[132085,132105,132050,132070],[132070,132080,132035,132045],[132045,132060,132005,132015],[132015,132035,131970,131995],[131995,132005,131965,131975],[131975,131985,131960,131980],[131980,131990,131930,131945],[131945,131970,131935,131940],[131940,131945,131905,131915],[131915,131925,131900,131905],[131905,131920,131865,131880],[131880,131900,131845,131850],[131850,131860,131810,131830],[131830,131855,131800,131815],[131815,131830,131790,131795],[131795,131810,131745,131770],[131770,131795,131745,131755],[131755,131770,131735,131745],[131745,131765,131690,131705],[131705,131715,131680,131695],[131695,131715,131650,131670],[131670,131685,131645,131660],[131660,131685,131625,131645],[131645,131655,131605,131615],[131615,131625,131585,131605],[131605,131610,131540,131565],[131565,131580,131560,131565],[131565,131580,131530,131535],[131535,131540,131520,131525],[131525,131530,131490,131500],[131500,131510,131455,131465],[131465,131470,131445,131465],[131465,131490,131445,131455],[131455,131475,131425,131450],[131450,131455,131405,131425],[131425,131445,131380,131405],[131405,131425,131355,131380],[131380,131405,131375,131385],[131385,131410,131350,131370],[131370,131390,131315,131340],[131340,131355,131320,131325],[131325,131345,131295,131300],[131300,131320,131290,131300],[131300,131315,131290,131300],[131300,131315,131245,131270],[131270,131285,131250,131255],[131255,131265,131210,131235],[131235,131250,131200,131210],[131210,131225,131195,131210]],"caso3":[[131995,132020,131985,131995],[131995,132030,131970,132005],[132005,132025,131975,132000],[132000,132020,131985,132010],[132010,132035,131985,132025],[132025,132040,132000,132015],[132015,132035,132000,132010],[132010,132020,132005,132010],[132010,132025,131980,132005],[132005,132010,131980,132005],[132005,132030,131985,132005],[132005,132040,132000,132015],[132015,132025,132000,132015],[132015,132050,132005,132025],[132025,132050,131995,132015],[132015,132025,131990,132020],[132020,132025,132000,132015],[132015,132050,131990,132035],[132035,132055,132025,132030],[132030,132050,132005,132040],[132040,132060,132010,132035],[132035,132045,132010,132040],[132040,132065,132005,132030],[132030,132060,132020,132040],[132040,132065,132035,132055],[132055,132075,132020,132025],[132025,132060,132005,132045],[132045,132070,132030,132050],[132050,132070,132035,132045],[132045,132065,132040,132045],[132045,132055,132035,132050],[132050,132055,132015,132040],[132040,132070,132035,132050],[132050,132060,132035,132040],[132040,132050,132030,132045],[132045,132060,132035,132045],[132045,132075,132040,132050],[132050,132070,132040,132050],[132050,132060,132035,132050],[132050,132060,132030,132035],[132035,132080,132010,132060],[132060,132075,132035,132050],[132050,132065,132035,132045],[132045,132070,132035,132040],[132040,132045,132035,132040],[132040,132045,132015,132040],[132040,132065,132030,132040],[132040,132050,132005,132025],[132025,132065,132020,132040],[132040,132065,132030,132055],[132055,132080,132010,132020],[132020,132065,131995,132040],[132040,132065,132020,132030],[132030,132040,132010,132030],[132030,132050,132005,132035],[132035,132040,132010,132020],[132020,132035,132010,132025],[132025,132050,132000,132035],[132035,132040,131995,132020],[132020,132040,131995,132020],[132020,132025,132015,132020],[132020,132025,132000,132020],[132020,132055,132015,132035],[132035,132060,132010,132020],[132020,132060,132005,132035],[132035,132040,131995,132020],[132020,132060,132000,132040],[132040,132060,132010,132035],[132035,132060,131995,132020],[132020,132045,132010,132040],[132040,132055,132010,132035],[132035,132065,132030,132040],[132040,132070,132030,132055],[132055,132065,132015,132040],[132040,132050,132035,132045],[132045,132085,132025,132065],[132065,132070,132030,132055],[132055,132095,132045,132070],[132070,132090,132040,132060],[132060,132070,132040,132055],[132055,132075,132035,132065],[132065,132080,132055,132075],[132075,132085,132070,132075],[132075,132090,132045,132070],[132070,132085,132065,132075],[132075,132090,132065,132075],[132075,132095,132065,132070],[132070,132105,132065,132090],[132090,132100,132060,132080],[132080,132100,132070,132075],[132075,132100,132065,132080],[132080,132105,132070,132090],[132090,132095,132080,132090],[132090,132105,132060,132085],[132085,132095,132080,132085],[132085,132105,132075,132090],[132090,132100,132070,132095],[132095,132130,132080,132115],[132115,132155,132100,132150],[132150,132175,132125,132160],[132160,132205,132150,132185],[132185,132190,132155,132160],[132160,132165,132100,132125],[132125,132135,132080,132090],[132090,132115,132065,132075],[132075,132085,132010,132035],[132035,132060,131975,131995],[131995,132005,131985,131990],[131990,131995,131945,131970],[131970,131990,131920,131945],[131945,131950,131930,131935],[131935,131940,131890,131915],[131915,131930,131880,131885],[131885,131895,131875,131880],[131880,131900,131845,131865],[131865,131880,131830,131845],[131845,131865,131805,131820],[131820,131830,131800,131815],[131815,131825,131790,131800],[131800,131810,131765,131785],[131785,131805,131750,131760],[131760,131770,131745,131755],[131755,131780,131710,131725],[131725,131740,131705,131715],[131715,131735,131705,131710],[131710,131730,131670,131680],[131680,131700,131640,131665],[131665,131690,131650,131660],[131660,131675,131620,131630],[131630,131655,131610,131615],[131615,131640,131595,131600],[131600,131615,131575,131600],[131600,131620,131555,131570],[131570,131585,131545,131570],[131570,131590,131535,131560],[131560,131575,131545,131555],[131555,131570,131530,131545],[131545,131555,131520,131540],[131540,131560,131520,131540],[131540,131565,131510,131525],[131525,131535,131515,131520],[131520,131525,131505,131515],[131515,131535,131490,131500],[131500,131510,131490,131500],[131500,131520,131485,131500],[131500,131520,131460,131485],[131485,131510,131465,131470],[131470,131485,131455,131465],[131465,131470,131440,131450],[131450,131460,131435,131450]]};
+const MJ={"o":[100.1,100.1,100.2,100.46,100.89,100.98,101.07,101.51,101.8,101.84,102.08,102.13,102.18,102.36,102.12,101.93,101.96,101.9,102.09,102.05,101.92,102.33,102.43,102.58,102.44,102.47,102.62,102.54,102.75,102.77,102.85,102.87,103.36,103.49,103.42,103.72,103.62,103.79,103.55,103.43,103.6,103.88,104.05,104.16,104.24,104.09,104.09,104.14,104.48,104.68,104.47,104.67,104.73,104.74,104.99,105.33,105.64,105.61,105.69,105.89,106.21,106.12,105.98,105.67,105.33,105.39,105.55,105.43,105.52,105.49,105.26,105.23,105.42,105.31,105.51,104.9,104.96,104.87,104.71,104.63,104.14,104.0,103.97,104.15,103.95,103.69,103.49,103.56,103.52,103.32,103.31,103.23,103.31,103.08,102.91,102.73,102.35,102.3,102.25,102.15,102.0,101.73,101.77,101.83,101.79,101.89,102.09,102.57,102.73,102.9,103.01,102.76,102.88,103.01,103.61,103.69,103.87,103.99,103.89,104.23,104.5,104.77,104.72,105.11,104.96,105.2,105.74,105.68,105.69,105.83,105.86,105.68,105.82,105.73,105.95,105.89,106.31,106.29,106.35,106.63,106.51,106.68,107.05,106.86,107.02,107.19,107.47,107.35,107.22,107.44,107.62,107.67,107.6,107.33,107.24,107.16,106.88,107.1,107.06,106.69,106.68,106.35,106.36,106.45,106.15,106.2,106.14,106.16,106.39,106.21,105.92,105.61,105.32,105.17,105.09,105.01,105.03,104.89,105.04,104.85],"h":[100.31,100.5,100.84,101.06,101.06,101.32,101.68,101.82,102.14,102.61,102.29,102.47,102.43,102.79,102.19,102.09,102.26,102.15,102.11,102.45,102.46,102.62,102.95,102.94,102.95,102.95,102.8,102.93,102.95,104.19,103.07,103.76,103.82,103.72,103.83,103.98,104.06,103.88,103.72,103.63,104.69,104.7,104.4,104.81,104.41,104.47,104.16,104.85,104.93,104.92,104.93,104.81,104.75,105.22,106.08,105.86,106.35,105.76,106.12,106.51,106.49,106.16,106.16,105.97,105.81,105.66,105.71,105.75,106.14,105.63,105.7,105.74,106.16,105.87,106.04,105.13,105.4,105.12,104.87,104.9,104.47,104.02,105.28,104.51,104.03,104.12,104.13,104.06,103.68,103.36,103.82,103.82,103.72,103.08,103.25,102.89,102.42,102.51,102.27,102.28,102.04,102.0,102.38,102.26,102.63,102.77,102.62,102.93,103.0,103.23,103.08,103.05,103.22,103.91,103.82,104.12,104.31,104.1,104.52,104.72,105.06,104.97,105.37,105.33,105.21,105.79,106.19,105.9,106.02,105.93,105.93,106.2,106.11,106.23,106.4,106.32,106.55,106.45,106.74,106.67,106.71,107.26,107.34,107.75,107.55,107.89,107.87,107.63,107.66,107.84,107.68,107.99,107.63,107.57,107.58,107.21,107.39,107.21,107.2,106.89,106.96,106.45,106.54,106.63,106.37,106.28,106.67,106.88,106.64,106.28,106.03,106.13,105.62,105.22,105.1,105.38,105.04,105.14,105.15,105.52],"l":[99.91,99.56,100.17,100.32,100.65,100.84,101.0,101.51,101.76,101.57,102.07,101.95,101.67,101.79,101.17,101.66,101.59,101.83,101.29,101.63,101.62,102.12,101.68,102.25,102.17,102.41,102.42,101.88,102.41,102.56,102.53,102.69,102.9,102.78,103.01,103.45,103.02,103.08,103.39,103.0,103.05,103.67,104.05,104.15,103.94,103.87,103.72,104.09,104.43,104.29,104.22,104.28,104.2,104.29,104.88,105.06,105.07,105.57,105.28,105.87,105.4,105.37,105.58,104.99,105.11,104.91,105.09,105.19,105.12,104.65,104.81,104.51,105.22,105.06,104.38,104.88,104.3,104.23,104.03,104.12,103.86,103.95,103.24,103.91,103.23,103.25,103.36,103.19,103.14,102.94,103.21,102.9,102.73,102.73,102.55,102.07,102.27,101.89,101.95,101.58,101.04,101.72,101.53,101.72,101.76,101.81,101.87,102.31,102.54,102.7,102.66,101.96,102.35,102.53,103.03,103.61,103.67,103.78,102.81,103.84,104.45,104.39,104.16,104.89,104.7,104.7,105.45,105.3,105.1,105.52,105.68,105.16,105.71,105.43,105.36,105.7,105.92,106.22,106.04,106.03,106.19,106.01,106.37,106.67,106.79,107.02,107.14,106.92,107.2,107.15,107.53,107.58,107.25,106.92,106.95,106.62,106.71,106.71,106.65,106.41,105.77,106.16,106.13,105.95,105.89,105.51,105.57,106.15,106.11,105.61,105.39,104.74,105.14,104.67,104.78,104.99,104.59,104.76,104.49,104.65],"c":[100.1,100.2,100.46,100.89,100.98,101.07,101.51,101.8,101.84,102.08,102.13,102.18,102.36,102.12,101.93,101.96,101.9,102.09,102.05,101.92,102.33,102.43,102.58,102.44,102.47,102.62,102.54,102.75,102.77,102.85,102.87,103.36,103.49,103.42,103.72,103.62,103.79,103.55,103.43,103.6,103.88,104.05,104.16,104.24,104.09,104.09,104.14,104.48,104.68,104.47,104.67,104.73,104.74,104.99,105.33,105.64,105.61,105.69,105.89,106.21,106.12,105.98,105.67,105.33,105.39,105.55,105.43,105.52,105.49,105.26,105.23,105.42,105.31,105.51,104.9,104.96,104.87,104.71,104.63,104.14,104.0,103.97,104.15,103.95,103.69,103.49,103.56,103.52,103.32,103.31,103.23,103.31,103.08,102.91,102.73,102.35,102.3,102.25,102.15,102.0,101.73,101.77,101.83,101.79,101.89,102.09,102.57,102.73,102.9,103.01,102.76,102.88,103.01,103.61,103.69,103.87,103.99,103.89,104.23,104.5,104.77,104.72,105.11,104.96,105.2,105.74,105.68,105.69,105.83,105.86,105.68,105.82,105.73,105.95,105.89,106.31,106.29,106.35,106.63,106.51,106.68,107.05,106.86,107.02,107.19,107.47,107.35,107.22,107.44,107.62,107.67,107.6,107.33,107.24,107.16,106.88,107.1,107.06,106.69,106.68,106.35,106.36,106.45,106.15,106.2,106.14,106.16,106.39,106.21,105.92,105.61,105.32,105.17,105.09,105.01,105.03,104.89,105.04,104.85,105.23],"up":[1,22,31,41,48,105],"down":[18,23,39,45,63,147],"zeroUp":[1,114],"zeroDown":[79,164]};
+const CASES=[{k:"caso1",lado:1,ev:"buy",tit:"Caso 1 · Squeeze, rompimento com ATR e momentum (compra)"},{k:"caso2",lado:-1,ev:"fail",tit:"Caso 2 · Falha de rompimento e retorno ao canal (venda)"},{k:"caso3",lado:1,ev:"buy",tit:"Caso 3 · Rompimento com momentum que falha (compra)"}];
+const DD={};CASES.forEach(c=>DD[c.k]=IND(mkB(DATA[c.k])));
+const f1=v=>fmt(v,1),pc=v=>Math.round(v*100);
+/* ---- MACD (macd_data.json) ---- */
+(function(){const B=MJ.c.map((c,i)=>({o:MJ.o[i],h:MJ.h[i],l:MJ.l[i],c})),D=IND(B),xm=[],L={up:[],dn:[],zu:[],zd:[]};
+ for(let i=1;i<D.n;i++){if(D.mc[i]>D.sg[i]&&D.mc[i-1]<=D.sg[i-1]){xm.push({i,t:"up"});L.up.push(i)}if(D.mc[i]<D.sg[i]&&D.mc[i-1]>=D.sg[i-1]){xm.push({i,t:"dn"});L.dn.push(i)}
+  if(D.mc[i]>0&&D.mc[i-1]<=0){xm.push({i,t:"zu"});L.zu.push(i)}if(D.mc[i]<0&&D.mc[i-1]>=0){xm.push({i,t:"zd"});L.zd.push(i)}}
+ const eq=(a,b)=>a.length==b.length&&a.every((v,i)=>v==b[i]);
+ $("f-macd").innerHTML=chart(D,{a:0,b:D.n-1,panels:["macd"],xm,dec:1,al:"MACD em 192 barras"});
+ $("s-macd").innerHTML=`<div><b>${L.up.length}</b>cruzamentos de alta</div><div><b>${L.dn.length}</b>cruzamentos de baixa</div><div><b>${L.zu.length} · ${L.zd.length}</b>zero para cima · para baixo</div><div><b>${eq(L.up,MJ.up)&&eq(L.dn,MJ.down)&&eq(L.zu,MJ.zeroUp)&&eq(L.zd,MJ.zeroDown)?"sim":"não"}</b>bate com as listas do arquivo</div>`})();
+/* ---- Bollinger (caso 1) ---- */
+(function(){const D=DD.caso1,v=D.bw.slice(19,100).sort((a,b)=>a-b),p20=v[Math.floor(.2*(v.length-1))];let mi=30;for(let i=30;i<100;i++)if(D.bw[i]<D.bw[mi])mi=i;let bo=-1;for(let i=94;i<150;i++)if(D.C[i]>D.up[i]){bo=i;break}
+ const mk=[{t:"info",i:mi,x:`Compressão mais forte do trecho: BandWidth de ${fmt(D.bw[mi],3)}%. A direção ainda é desconhecida.`}];if(bo>0)mk.push({t:"buy",i:bo,x:`Primeiro fechamento acima da banda superior (${fmt(D.C[bo])} contra ${fmt(D.up[bo])}). Abre uma hipótese de continuação, não uma ordem.`});
+ $("f-bb").innerHTML=chart(D,{a:30,b:149,panels:["bw"],bb:1,bwp:p20,mk,al:"Bandas de Bollinger e BandWidth"});$("l-bb").innerHTML=legend(mk)})();
+/* ---- ATR ---- */
+$("f-atr").innerHTML=chart(DD.caso2,{a:20,b:149,panels:["atr"],atrB:1,al:"ATR de Wilder e média simples"});
+let ATRD=65;
+function atrTool(){const D=DD[$("ac").value],b=Math.max(20,Math.min(148,+$("ab").value||100)),k=+$("ak").value;$("akv").textContent=String(k).replace(".",",");
+ const raw=k*D.atr[b],d=ceilTick(raw);ATRD=d;$("as").innerHTML=`<div><b>${f1(D.atr[b])}</b>ATR Wilder (pts)</div><div><b>${f1(D.atrS[b]||0)}</b>média simples (pts)</div><div><b>${f1(raw)}</b>k × ATR (pts)</div><div><b>${fmt(d)}</b>stop em pontos (tick de 5)</div><div><b>R$ ${fmt(d*PT,2)}</b>risco bruto por contrato</div>`}
+["ac","ab","ak"].forEach(i=>$(i).addEventListener("input",atrTool));atrTool();
+/* ---- casos integrados ---- */
+function evalBuy(D){const d=100,pr=pctRank(D.bw.slice(19,99),D.bw[99]),lv=Math.max(...D.H.slice(94,100)),adv=D.C[d]-lv,a=D.atr[d],m=D.mc[d]>D.sg[d]&&D.mc[d]>0;
+ return[{ok:pr<=.2,t:`Squeeze: BandWidth da barra 99 no percentil ${pc(pr)} das ${D.bw.slice(19,99).length} barras anteriores válidas (limite: 20)`},
+ {ok:D.C[d]>lv,t:`Fechamento da barra 100 (${fmt(D.C[d])}) ${D.C[d]>lv?"acima":"não está acima"} da máxima das seis barras anteriores (${fmt(lv)})`},
+ {ok:adv>=.5*a,t:`Avanço de ${fmt(adv)} pts ${adv>=.5*a?"≥":"<"} 0,5 × ATR (${f1(.5*a)})`},
+ {ok:m,t:`MACD (${f1(D.mc[d])}) ${m?"está":"não está"} acima do sinal (${f1(D.sg[d])}) e de zero`}]}
+function evalFail(D){const d=100;let fora=false;for(let i=95;i<100;i++)if(D.C[i]>D.up[i])fora=true;const dentro=D.C[d]<=D.up[d],perde=D.C[d]<D.L[99],h=D.hs[d]<D.hs[99]&&D.hs[99]<D.hs[98];
+ return[{ok:fora,t:`Alguma das cinco barras anteriores (95 a 99) fechou acima da banda superior`},{ok:dentro,t:`Fechamento da barra 100 de volta dentro das bandas (${fmt(D.C[d])} contra ${fmt(D.up[d])})`},
+ {ok:perde,t:`Fechamento da barra 100 ${perde?"perde":"não perde"} a mínima da barra 99 (${fmt(D.L[99])})`},{ok:h,t:`Histograma menor por duas barras seguidas (${f1(D.hs[98])} → ${f1(D.hs[99])} → ${f1(D.hs[d])})`}]}
+function render(){const hide=$("hideOut").checked,lim=hide?100:149;let html="",rows="",aud="";
+ CASES.forEach((c,q)=>{const D=DD[c.k],dist=ceilTick(1.5*D.atr[100]),S=sim(D,100,c.lado,dist,2),cd=c.ev=="buy"?evalBuy(D):evalFail(D),nok=cd.filter(x=>x.ok).length,rs=S.res*PT;
+  let mk=[{t:c.lado>0?"buy":"sell",i:101,x:`Entrada de referência na abertura da barra 101: ${fmt(S.en)} pts.`}];
+  if(!hide)mk.push({t:S.why=="alvo"?"info":"avoid",i:S.k,x:S.why=="alvo"?`Alvo de 2R atingido na barra ${S.k}.`:S.why=="stop"?`Stop atingido na barra ${S.k}. Terminou a hipótese: nova entrada exige novo sinal.`:"Série terminou com a posição aberta."});
+  mk=mk.filter(m=>m.i<=lim);
+  const u=c.lado>0,lv=[{v:S.en,l:"Entrada",c:"#1565E0",from:101,p:u?"u":"d"},{v:S.st,l:"Stop",c:"#E5342A",from:101,dash:1,p:u?"d":"u"},{v:S.tg,l:"Alvo 2R",c:"#00A88F",from:101,dash:1,p:u?"u":"d"}];
+  html+=`<div class="fig"><h4>${c.tit}</h4>${chart(D,{a:80,b:149,panels:["macd","atr"],bb:1,hide:lim,dc:100,lv,mk,al:c.tit})}${legend(mk)}<h4 style="margin-top:16px">Condições avaliadas na barra 100 (${nok} de ${cd.length} cumpridas)</h4>${conds(cd)}
+  <div class="stat"><div><b>${fmt(S.en)}</b>entrada (abertura da 101)</div><div><b>${f1(D.atr[100])}</b>ATR14 na barra 100</div><div><b>${fmt(dist)} pts</b>stop = 1,5 × ATR, ao tick</div><div><b>${fmt(S.st)}</b>nível do stop</div><div><b>${fmt(S.tg)}</b>alvo 2R</div><div><b>R$ ${fmt(dist*PT,2)}</b>risco por contrato</div>${hide?`<div><b>oculto</b>desfecho</div>`:`<div><b>${S.res>0?"+":"−"}R$ ${fmt(Math.abs(rs),2)}</b>${S.why} (${fmt(Math.abs(S.res))} pts)</div>`}</div></div>`;
+  rows+=`<tr><td><b>${c.k.replace("caso","Caso ")}</b></td><td>${c.lado>0?"Compra":"Venda"}</td><td>${nok} de ${cd.length}</td><td>${fmt(S.en)}</td><td>${f1(D.atr[100])}</td><td>${fmt(dist)} pts · ${fmt(S.st)}</td><td>${fmt(S.tg)}</td><td>R$ ${fmt(dist*PT,2)}</td><td>${hide?"oculto":`${S.why}: ${S.res>0?"+":"−"}R$ ${fmt(Math.abs(rs),2)}`}</td></tr>`;
+  const P=[["132.165 · 41,6 · 132.105 · +120 pts (alvo)","132.145 · 64,2 · 132.242 · +194 pts (alvo)","132.165 · 43,7 · 132.097 · −68 pts (stop)"]][0][q];
+  aud+=`<tr><td><b>${c.k.replace("caso","Caso ")}</b></td><td>${P}</td><td>${fmt(S.en)} · ${f1(D.atr[100])} · ${fmt(S.st)} · ${S.res>0?"+":"−"}${fmt(Math.abs(S.res))} pts (${S.why})</td></tr>`});
+ $("cases").innerHTML=html;$("tcases").innerHTML=`<thead><tr><th>Caso</th><th>Lado</th><th>Condições</th><th>Entrada</th><th>ATR14</th><th>Stop</th><th>Alvo</th><th>Risco/contrato</th><th>Desfecho</th></tr></thead><tbody>${rows}</tbody>`;$("aud").innerHTML=aud}
+$("hideOut").addEventListener("change",render);render();
+/* ---- calculadora ---- */
+function calc(){const r=calcWIN({cap:+$("kc").value,pct:+$("kp").value,stop:+$("ks").value,taxas:+$("kt").value,slip:+$("kl").value,R:+$("kr").value});
+ $("kout").innerHTML=`<div><b>R$ ${fmt(r.orc,2)}</b>orçamento de risco</div><div><b>${fmt(r.stop)} pts</b>stop ao tick de 5</div><div><b>R$ ${fmt(r.custo,2)}</b>custo por contrato</div><div><b>R$ ${fmt(r.risco,2)}</b>risco por contrato</div><div><b>${r.q}</b>contratos${r.q==0?" (o risco de 1 contrato excede o orçamento)":""}</div><div><b>R$ ${fmt(r.ganho,2)}</b>ganho líquido no alvo, por contrato</div><div><b>${(r.be*100).toFixed(1).replace(".",",")}%</b>acerto de equilíbrio</div>`}
+["kc","kp","ks","kt","kl","kr"].forEach(i=>$(i).addEventListener("input",calc));$("kuse").onclick=()=>{$("ks").value=ATRD;calc()};calc();
+checklist("ck",["Contrato, série e especificações conferidos.","Janela operacional, eventos previstos e limite diário definidos antes da sessão.","Parâmetros de MACD, Bandas e ATR fixados, e tipo de ATR (Wilder ou média simples) conferido na plataforma.","Níveis de preço marcados sem usar barras futuras.","Regime classificado: compressão, expansão, faixa ou tendência.","Candle de sinal encerrado.","Stop por ATR (ao tick), alvo e quantidade calculados em reais.","Custos e liquidez compatíveis com a hipótese.","Depois: captura, preço planejado contra o executado, resultado em R e desvios das regras."]);
+
+</script>
+</body>
+</html>
