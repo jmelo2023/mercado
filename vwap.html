@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudo Completo: Indicador VWAP & Simulador Institucional</title>
+    <!-- Carregando Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carregando Fonte Inter e JetBrains Mono para números e fórmulas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos customizados para barras de rolagem e transições */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .math-fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+        }
+        .math-numerator {
+            border-bottom: 1px solid currentColor;
+            padding: 0 6px 2px 6px;
+        }
+        .math-denominator {
+            padding: 2px 6px 0 6px;
+        }
+        canvas {
+            touch-action: pan-y;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-cyan-500/20 selection:text-cyan-900">
+
+    <!-- Cabeçalho Fixo / Barra de Navegação -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-600 to-blue-700 flex items-center justify-center shadow-md shadow-cyan-600/20 shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Guia Completo: Indicador VWAP</h1>
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200">
+                                Análise Institucional
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500">Volume Weighted Average Price • Estudo Técnico & Simulador Interativo</p>
+                    </div>
+                </div>
+
+                <!-- Navegação Rápida por Seções -->
+                <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 text-xs sm:text-sm">
+                    <a href="#simulador" class="px-3 py-1.5 rounded-lg bg-cyan-50 text-cyan-700 border border-cyan-200 font-semibold whitespace-nowrap hover:bg-cyan-100 transition">Simulador Gráfico</a>
+                    <a href="#calculadora" class="px-3 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200 whitespace-nowrap hover:border-slate-300 hover:text-slate-900 transition">Fórmula & Calculadora</a>
+                    <a href="#estrategias" class="px-3 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200 whitespace-nowrap hover:border-slate-300 hover:text-slate-900 transition">Estratégias</a>
+                    <a href="#lagging" class="px-3 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200 whitespace-nowrap hover:border-slate-300 hover:text-slate-900 transition">Mitigar Atraso</a>
+                    <a href="#fundamentos" class="px-3 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200 whitespace-nowrap hover:border-slate-300 hover:text-slate-900 transition">Fundamentos</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- Banner Introdutório / Resumo Executivo -->
+        <section class="bg-gradient-to-br from-white via-white to-slate-100/80 rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Benchmark Institucional de Liquidez
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 leading-tight">
+                        O verdadeiro preço médio ponderado pelo volume financeiro negociado.
+                    </h2>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        Diferente das médias móveis tradicionais que atribuem o mesmo peso a cada candle independente da liquidez, o <strong class="text-cyan-700 font-semibold">VWAP</strong> pondera cada faixa de preço pelo volume financeiro executado. É a principal referência utilizada por mesas institucionais, fundos e algoritmos para avaliar a eficiência de execução sem distorcer o mercado.
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/90">
+                        <div class="text-xs text-slate-500 mb-1">Natureza</div>
+                        <div class="text-sm font-bold text-slate-900">Cumulativo Intradiário</div>
+                        <div class="text-[11px] text-cyan-700 font-medium mt-1">Reinicia a cada abertura</div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/90">
+                        <div class="text-xs text-slate-500 mb-1">Leitura de Fluxo</div>
+                        <div class="text-sm font-bold text-emerald-700">Acima = Comprador</div>
+                        <div class="text-[11px] text-rose-600 font-medium mt-1">Abaixo = Vendedor</div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/90">
+                        <div class="text-xs text-slate-500 mb-1">Parâmetros</div>
+                        <div class="text-sm font-bold text-slate-900">Zero Subjetividade</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Mesma linha p/ todos</div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/90">
+                        <div class="text-xs text-slate-500 mb-1">Solução à Tarde</div>
+                        <div class="text-sm font-bold text-amber-700">Anchored VWAP</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Elimina inércia acumulada</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 1: SIMULADOR GRÁFICO INTERATIVO -->
+        <section id="simulador" class="scroll-mt-24 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-mono font-semibold uppercase tracking-wider text-cyan-700">Laboratório Visual Interativo</span>
+                    <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Simulador de Pregão Intradiário & VWAP Ancorado</h3>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Alterne os regimes de mercado abaixo e <strong class="text-amber-700">clique em qualquer candle</strong> no gráfico para reposicionar a âncora do VWAP e observar como o atraso vespertino é eliminado.
+                    </p>
+                </div>
+
+                <!-- Seletor de Cenários -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setScenario('reversal')" id="btn-scenario-reversal" class="scenario-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border bg-cyan-50 text-cyan-800 border-cyan-300 shadow-sm">
+                        Reversão à Tarde (Lagging)
+                    </button>
+                    <button onclick="setScenario('trend')" id="btn-scenario-trend" class="scenario-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition border bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900">
+                        Dia Direcional (Tendência)
+                    </button>
+                    <button onclick="setScenario('range')" id="btn-scenario-range" class="scenario-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition border bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900">
+                        Dia Lateral (Retorno à Média)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Painel Principal do Gráfico -->
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-md">
+                <!-- Barra Superior de Controles & Legenda -->
+                <div class="p-4 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                    <!-- Legenda Visual -->
+                    <div class="flex flex-wrap items-center gap-4 text-xs">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-4 h-1 rounded bg-cyan-600 inline-block"></span>
+                            <span class="text-slate-800 font-semibold">VWAP Diário</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-4 h-1 rounded bg-amber-500 inline-block border-b border-dashed border-amber-700"></span>
+                            <span class="text-amber-800 font-semibold">VWAP Ancorado (Clique no gráfico)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded bg-indigo-500/20 border border-indigo-400 inline-block"></span>
+                            <span class="text-slate-600 font-medium">Bandas ±1σ e ±2σ</span>
+                        </div>
+                    </div>
+
+                    <!-- Toggles Interativos -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-700 font-medium bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-slate-300 shadow-2xs">
+                            <input type="checkbox" id="toggle-bands" checked onchange="drawChart()" class="rounded text-cyan-600 focus:ring-0 bg-white border-slate-300">
+                            <span>Bandas (±1σ / ±2σ)</span>
+                        </label>
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-700 font-medium bg-white px-3 py-1.5 rounded-lg border border-slate-200 hover:border-slate-300 shadow-2xs">
+                            <input type="checkbox" id="toggle-anchored" checked onchange="drawChart()" class="rounded text-amber-600 focus:ring-0 bg-white border-slate-300">
+                            <span>VWAP Ancorado</span>
+                        </label>
+                        <button onclick="regenerateData()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs text-slate-700 font-semibold border border-slate-200 transition flex items-center gap-1.5" title="Gerar nova amostra aleatória dentro deste cenário">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                            Nova Amostra
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Área de Leitura em Tempo Real (Hover Inspector) -->
+                <div class="px-4 py-2.5 bg-white border-b border-slate-200 grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs font-mono">
+                    <div>
+                        <span class="text-slate-400 block text-[10px]">HORÁRIO</span>
+                        <span id="hud-time" class="text-slate-900 font-bold">--:--</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-[10px]">FECHAMENTO</span>
+                        <span id="hud-close" class="text-slate-900 font-bold">R$ --,--</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-[10px]">VOLUME</span>
+                        <span id="hud-vol" class="text-slate-700 font-semibold">---</span>
+                    </div>
+                    <div>
+                        <span class="text-cyan-600 block text-[10px]">VWAP DIÁRIO</span>
+                        <span id="hud-vwap" class="text-cyan-700 font-bold">R$ --,--</span>
+                    </div>
+                    <div>
+                        <span class="text-amber-600 block text-[10px]">VWAP ANCORADO</span>
+                        <span id="hud-avwap" class="text-amber-700 font-bold">R$ --,--</span>
+                    </div>
+                    <div>
+                        <span class="text-indigo-500 block text-[10px]">BANDAS ±2σ</span>
+                        <span id="hud-bands" class="text-indigo-700 font-semibold">-- / --</span>
+                    </div>
+                </div>
+
+                <!-- Container Responsivo do Canvas -->
+                <div class="relative w-full h-[380px] sm:h-[450px] bg-white cursor-crosshair select-none" id="chart-container">
+                    <canvas id="vwapCanvas"></canvas>
+                </div>
+
+                <!-- Explicação Dinâmica do Cenário Atual -->
+                <div id="scenario-insight" class="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs sm:text-sm">
+                    <div class="flex items-start gap-3">
+                        <div class="p-2 rounded-lg bg-amber-100 text-amber-700 shrink-0 mt-0.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <p id="scenario-description" class="text-slate-700 leading-relaxed">
+                            Carregando análise do cenário...
+                        </p>
+                    </div>
+                    <div class="shrink-0 text-xs font-mono bg-white px-3 py-1.5 rounded-lg border border-amber-300 text-amber-800 shadow-2xs">
+                        Âncora atual: <span id="anchor-time-badge" class="font-bold">13:30</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 2: FÓRMULA MATEMÁTICA & CALCULADORA INTERATIVA -->
+        <section id="calculadora" class="scroll-mt-24 space-y-6">
+            <div>
+                <span class="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-700">Engenharia do Indicador</span>
+                <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Fórmula Matemática e Calculadora Interativa</h3>
+                <p class="text-sm text-slate-600 mt-1">
+                    Altere os preços ou volumes na tabela abaixo para experimentar na prática como negócios com alto volume deslocam o VWAP, enquanto oscilações sem liquidez quase não alteram a média.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Cartão das 3 Etapas da Fórmula -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <h4 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-cyan-100 text-cyan-700 text-xs flex items-center justify-center font-mono font-bold">∑</span>
+                            Decomposição do Cálculo Cumulativo
+                        </h4>
+
+                        <!-- Etapa 1 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-1.5">
+                            <div class="text-xs font-bold text-cyan-700">1. Preço Típico do Intervalo (Pₜ)</div>
+                            <p class="text-xs text-slate-600">Média aritmética entre máxima, mínima e fechamento do candle:</p>
+                            <div class="font-mono text-sm text-slate-900 font-medium pt-1">
+                                Pₜ = <span class="math-fraction"><span class="math-numerator">Máxima + Mínima + Fechamento</span><span class="math-denominator">3</span></span>
+                            </div>
+                        </div>
+
+                        <!-- Etapa 2 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-1.5">
+                            <div class="text-xs font-bold text-emerald-700">2. Volume Financeiro Ponderado (PVₜ)</div>
+                            <p class="text-xs text-slate-600">Multiplica-se o preço típico pela quantidade negociada:</p>
+                            <div class="font-mono text-sm text-slate-900 font-medium pt-1">
+                                PVₜ = Pₜ × Volumeₜ
+                            </div>
+                        </div>
+
+                        <!-- Etapa 3 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-1.5">
+                            <div class="text-xs font-bold text-amber-700">3. Razão Acumulada desde a Abertura</div>
+                            <p class="text-xs text-slate-600">Soma acumulada do volume financeiro dividida pelo volume total:</p>
+                            <div class="font-mono text-base text-slate-900 font-semibold pt-1">
+                                VWAP = <span class="math-fraction"><span class="math-numerator">∑ (Pₜ × Volumeₜ)</span><span class="math-denominator">∑ Volumeₜ</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resumo Calculado -->
+                    <div class="bg-gradient-to-r from-cyan-50 to-slate-50 p-4 rounded-xl border border-cyan-200 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-semibold text-cyan-800">VWAP Final da Tabela</div>
+                            <div class="text-[11px] text-slate-500">Volume Total: <span id="calc-total-vol" class="font-mono font-semibold text-slate-800">5.500</span></div>
+                        </div>
+                        <div id="calc-final-vwap" class="text-2xl font-bold font-mono text-cyan-700">
+                            R$ 10,38
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabela Interativa Editável -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-4 border-b border-slate-200 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-sm font-bold text-slate-900">Simulador Numérico Passo a Passo</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="addCalcRow()" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition">
+                                + Adicionar Período
+                            </button>
+                            <button onclick="resetCalcRows()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-medium transition">
+                                Restaurar Exemplo
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-left border-collapse text-xs font-mono">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                                    <th class="py-3 px-3">Hora</th>
+                                    <th class="py-3 px-3">Preço Típico (R$)</th>
+                                    <th class="py-3 px-3">Volume (Qtd)</th>
+                                    <th class="py-3 px-3 text-right">Vol. Financ. (PVₜ)</th>
+                                    <th class="py-3 px-3 text-right">∑ Volume</th>
+                                    <th class="py-3 px-3 text-right text-cyan-700 font-bold">VWAP</th>
+                                    <th class="py-3 px-2 text-center"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="calc-table-body" class="divide-y divide-slate-200/80">
+                                <!-- Linhas preenchidas via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="p-3.5 bg-slate-50 border-t border-slate-200 text-xs text-slate-600">
+                        <strong class="text-slate-900">Dica de teste:</strong> Observe a linha das <span class="font-mono font-semibold text-slate-800">09:10</span>. Mesmo com queda de R$ 0,30 no preço, o volume baixo (500) desloca o VWAP em apenas R$ 0,02. Tente aumentar esse volume para <span class="font-mono font-semibold text-cyan-700">15.000</span> para ver a reação imediata!
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 3: ESTRATÉGIAS OPERACIONAIS COM DIAGRAMAS SVG -->
+        <section id="estrategias" class="scroll-mt-24 space-y-6">
+            <div>
+                <span class="text-xs font-mono font-semibold uppercase tracking-wider text-cyan-700">Setup & Leitura de Contexto</span>
+                <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Principais Estratégias Operacionais</h3>
+                <p class="text-sm text-slate-600 mt-1">
+                    O uso eficiente do VWAP depende da identificação prévia do regime de volatilidade do dia: tendência direcional ou consolidação lateral.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Estratégia 1: Pullback na Tendência -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between space-y-4 hover:border-slate-300 transition">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">Dias Direcionais</span>
+                            <span class="text-xs font-mono text-slate-400">Setup #01</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-slate-900">Pullback na Tendência</h4>
+                        
+                        <!-- Diagrama SVG Ilustrativo -->
+                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                            <svg viewBox="0 0 260 110" class="w-full h-28">
+                                <!-- Linha VWAP inclinada -->
+                                <path d="M 10 95 Q 110 75 250 25" fill="none" stroke="#0891b2" stroke-width="2.5"/>
+                                <!-- Movimento do Preço -->
+                                <path d="M 10 92 L 45 55 L 70 68 L 115 30 L 138 56 L 185 18 L 210 34 L 245 10" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="3,2"/>
+                                <!-- Ponto de Entrada Pullback -->
+                                <circle cx="138" cy="56" r="5" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+                                <text x="145" y="68" fill="#047857" font-size="9" font-family="Inter, sans-serif" font-weight="bold">Entrada (Defesa)</text>
+                                <text x="195" y="52" fill="#0891b2" font-size="9" font-family="JetBrains Mono, monospace" font-weight="bold">VWAP</text>
+                            </svg>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Após um rompimento forte com alto volume na abertura, o VWAP se inclina na direção do movimento. O primeiro retorno do preço até a linha do VWAP atrai ordens institucionais de defesa, oferecendo entradas a favor da tendência com stop curto.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 text-xs text-slate-500">
+                        <strong class="text-emerald-700">Filtro:</strong> Volume deve diminuir na correção até o VWAP e acelerar na retomada.
+                    </div>
+                </div>
+
+                <!-- Estratégia 2: Retorno à Média -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between space-y-4 hover:border-slate-300 transition">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold">Dias Laterais</span>
+                            <span class="text-xs font-mono text-slate-400">Setup #02</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-slate-900">Retorno à Média (Bandas ±2σ)</h4>
+                        
+                        <!-- Diagrama SVG Ilustrativo -->
+                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                            <svg viewBox="0 0 260 110" class="w-full h-28">
+                                <!-- Banda Superior +2σ -->
+                                <line x1="10" y1="20" x2="250" y2="20" stroke="#4f46e5" stroke-width="1.2" stroke-dasharray="4,3"/>
+                                <!-- VWAP Central Plano -->
+                                <line x1="10" y1="55" x2="250" y2="55" stroke="#0891b2" stroke-width="2.5"/>
+                                <!-- Banda Inferior -2σ -->
+                                <line x1="10" y1="90" x2="250" y2="90" stroke="#4f46e5" stroke-width="1.2" stroke-dasharray="4,3"/>
+                                <!-- Oscilação de Preço -->
+                                <path d="M 10 55 L 45 22 L 85 55 L 130 88 L 175 55 L 215 21 L 245 48" fill="none" stroke="#475569" stroke-width="1.8"/>
+                                <!-- Pontos de Reversão -->
+                                <circle cx="45" cy="22" r="4.5" fill="#e11d48"/>
+                                <circle cx="130" cy="88" r="4.5" fill="#059669"/>
+                                <text x="15" y="15" fill="#4338ca" font-size="8" font-family="JetBrains Mono, monospace" font-weight="bold">+2σ (Exaustão)</text>
+                                <text x="15" y="103" fill="#4338ca" font-size="8" font-family="JetBrains Mono, monospace" font-weight="bold">-2σ (Exaustão)</text>
+                            </svg>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Quando o mercado abre sem direção definida e o VWAP permanece horizontal, afastamentos bruscos em direção às bandas de ±2 desvios padrão indicam exaustão estatística, puxando o preço de volta ao equilíbrio central.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 text-xs text-slate-500">
+                        <strong class="text-indigo-700">Alvo:</strong> Linha central do VWAP, onde o desequilíbrio estatístico é neutralizado.
+                    </div>
+                </div>
+
+                <!-- Estratégia 3: Rompimento com Volume -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between space-y-4 hover:border-slate-300 transition">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold">Mudança de Fluxo</span>
+                            <span class="text-xs font-mono text-slate-400">Setup #03</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-slate-900">Rompimento com Expansão</h4>
+                        
+                        <!-- Diagrama SVG Ilustrativo -->
+                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                            <svg viewBox="0 0 260 110" class="w-full h-28">
+                                <!-- VWAP -->
+                                <path d="M 10 55 L 130 58 Q 185 52 250 28" fill="none" stroke="#0891b2" stroke-width="2.5"/>
+                                <!-- Preço comprimido abaixo e rompendo -->
+                                <path d="M 10 75 L 35 62 L 60 78 L 90 60 L 115 72 L 140 35 L 160 46 L 210 18 L 245 12" fill="none" stroke="#475569" stroke-width="1.8"/>
+                                <!-- Barras de volume destacando spike -->
+                                <rect x="135" y="82" width="10" height="24" fill="#d97706" rx="1"/>
+                                <rect x="115" y="96" width="8" height="10" fill="#cbd5e1" rx="1"/>
+                                <rect x="95" y="94" width="8" height="12" fill="#cbd5e1" rx="1"/>
+                                <circle cx="140" cy="35" r="4.5" fill="#d97706"/>
+                                <text x="150" y="98" fill="#b45309" font-size="8" font-family="Inter, sans-serif" font-weight="bold">Volume Spike</text>
+                            </svg>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Quando o preço trabalha comprimido abaixo do VWAP durante a manhã e rompe a linha para cima acompanhado de explosão súbita de volume, sinaliza virada na postura dos grandes participantes.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 text-xs text-slate-500">
+                        <strong class="text-amber-700">Confirmação:</strong> Fechamento sólido acima do VWAP e reteste bem-sucedido por cima.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 4: COMO MINIMIZAR O ATRASO CUMULATIVO À TARDE -->
+        <section id="lagging" class="scroll-mt-24 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+                <div>
+                    <span class="text-xs font-mono font-semibold uppercase tracking-wider text-amber-700">Solução Técnica Avançada</span>
+                    <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Como Minimizar o Atraso (Lagging) no Período da Tarde</h3>
+                    <p class="text-sm text-slate-600 mt-1 max-w-3xl">
+                        À tarde, o denominador acumulado (<span class="font-mono font-semibold text-slate-800">∑ Volume</span>) torna-se muito elevado devido aos negócios da manhã, deixando o VWAP diário pesado e lento para reagir a reversões. Aplique estas 5 técnicas para contornar esse efeito:
+                    </p>
+                </div>
+                <a href="#simulador" onclick="setScenario('reversal')" class="shrink-0 px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold transition">
+                    Testar no Simulador ↑
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Técnica 1 -->
+                <div class="bg-amber-50/40 p-5 rounded-xl border border-amber-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-mono font-bold text-amber-700">01 • PRINCIPAL SOLUÇÃO</span>
+                        <span class="px-2 py-0.5 text-[10px] font-semibold rounded bg-amber-100 text-amber-800">Recomendado</span>
+                    </div>
+                    <h4 class="text-base font-bold text-slate-900">Anchored VWAP (VWAP Ancorado)</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Inicie um segundo VWAP a partir de um evento relevante do próprio dia (abertura da tarde às 13h/14h, mínima/máxima de reversão ou candle de notícia). Isso zera o volume da manhã e devolve agilidade total ao preço atual.
+                    </p>
+                </div>
+
+                <!-- Técnica 2 -->
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                    <span class="text-xs font-mono font-bold text-cyan-700">02 • JANELA MÓVEL</span>
+                    <h4 class="text-base font-bold text-slate-900">VWMA (Média Ponderada pelo Volume)</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Diferente do VWAP cumulativo, a VWMA (ex.: 20 ou 50 períodos) descarta os candles antigos da manhã conforme novos candles entram à tarde, mantendo a ponderação por volume sem acumular inércia infinita.
+                    </p>
+                </div>
+
+                <!-- Técnica 3 -->
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                    <span class="text-xs font-mono font-bold text-emerald-700">03 • GATILHO DE CURTO PRAZO</span>
+                    <h4 class="text-base font-bold text-slate-900">MMEs Curtas (9 e 21 Períodos)</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Médias móveis exponenciais dão maior peso aos fechamentos recentes. Use-as para detectar a mudança de direção vespertina antes que o VWAP diário consiga inclinar sua curva.
+                    </p>
+                </div>
+
+                <!-- Técnica 4 -->
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                    <span class="text-xs font-mono font-bold text-indigo-700">04 • DESVIO PADRÃO</span>
+                    <h4 class="text-base font-bold text-slate-900">Banda de ±1 Desvio Padrão</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Em tendências fortes iniciadas pela manhã, o preço à tarde frequentemente não consegue recuar até o VWAP central. Trate a banda de ±1σ como suporte/resistência dinâmico secundário.
+                    </p>
+                </div>
+
+                <!-- Técnica 5 -->
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2 md:col-span-2 lg:col-span-2">
+                    <span class="text-xs font-mono font-bold text-rose-700">05 • LEITURA DE FLUXO & LIQUIDEZ</span>
+                    <h4 class="text-base font-bold text-slate-900">Volume Profile Intradiário (POC da Tarde) & Delta de Volume</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Em vez de esperar a linha média virar, observe onde está se formando o novo nó de alto volume (<strong class="text-slate-900">Point of Control - POC</strong>) na faixa de preços da tarde e acompanhe o saldo de agressão (<strong class="text-slate-900">Cumulative Volume Delta</strong>) para confirmar se há absorção institucional ou continuidade.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 5: FUNDAMENTOS, VANTAGENS, LIMITAÇÕES E BOAS PRÁTICAS -->
+        <section id="fundamentos" class="scroll-mt-24 grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Dinâmica Institucional -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    Dinâmica Institucional & Execução Algorítmica
+                </h3>
+                <div class="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    <p>
+                        <strong class="text-slate-900">Por que o mercado respeita o VWAP?</strong> Fundos de pensão, tesourarias bancárias e gestoras não conseguem executar ordens de milhões de ações de uma só vez sem provocar derrapagem (<em class="text-slate-500">slippage</em>) severa no livro de ofertas.
+                    </p>
+                    <p>
+                        Para resolver isso, utilizam algoritmos de execução (<strong class="text-cyan-700">VWAP Algos</strong>) programados para fatiar ordens ao longo da sessão proporcionalmente à curva histórica de volume do ativo. O desempenho da mesa de operações é medido pela capacidade de comprar <strong class="text-emerald-700">abaixo do VWAP</strong> ou vender <strong class="text-rose-700">acima do VWAP</strong>.
+                    </p>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-2">
+                        <div class="text-xs font-bold text-slate-900">Checklist de Boas Práticas:</div>
+                        <ul class="space-y-1.5 text-xs text-slate-600 list-disc list-inside">
+                            <li><strong class="text-cyan-700">Primeira hora:</strong> O indicador oscila muito pois o volume acumulado ainda é baixo; aguarde consolidação.</li>
+                            <li><strong class="text-cyan-700">Confluência:</strong> Nunca opere toques cegos; combine com máximas/mínimas prévias e estrutura de candles.</li>
+                            <li><strong class="text-cyan-700">Swing Trade:</strong> Utilize VWAP Semanal, Mensal ou Ancorado em fundos/topos relevantes.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vantagens vs Limitações -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Vantagens e Limitações Estruturais
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                    <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4 space-y-2.5">
+                        <div class="font-bold text-emerald-800 uppercase tracking-wider">Pontos Fortes</div>
+                        <ul class="space-y-2 text-slate-700">
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-600 font-bold">✓</span>
+                                <span><strong class="text-slate-900">Consenso universal:</strong> Não depende de períodos arbitrários; todos veem a mesma linha.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-600 font-bold">✓</span>
+                                <span><strong class="text-slate-900">Filtro de ruído:</strong> Ignora movimentos artificiais com baixo volume financeiro.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-600 font-bold">✓</span>
+                                <span><strong class="text-slate-900">Multi-ativo:</strong> Excelente em ações, futuros (Índice/Dólar) e criptoativos.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-rose-50/60 border border-rose-200 rounded-xl p-4 space-y-2.5">
+                        <div class="font-bold text-rose-800 uppercase tracking-wider">Limitações</div>
+                        <ul class="space-y-2 text-slate-700">
+                            <li class="flex items-start gap-2">
+                                <span class="text-rose-600 font-bold">!</span>
+                                <span><strong class="text-slate-900">Atraso vespertino:</strong> Alta inércia estatística no fim da tarde.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-rose-600 font-bold">!</span>
+                                <span><strong class="text-slate-900">Indicador reativo:</strong> Reflete o histórico da sessão; não prevê notícias futuras.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-rose-600 font-bold">!</span>
+                                <span><strong class="text-slate-900">Exige volume confiável:</strong> Menos preciso em mercados descentralizados (Forex OTC).</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="border-t border-slate-200 bg-white py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div>Estudo Técnico Interativo sobre VWAP (Volume Weighted Average Price) • Material Educativo</div>
+            <div class="font-mono font-semibold text-slate-700">VWAP = ∑(Pₜ × Vₜ) / ∑Vₜ</div>
+        </div>
+    </footer>
+
+    <!-- Lógica JavaScript Completa: Simulador Gráfico Canvas + Calculadora Interativa -->
+    <script>
+        // ==========================================
+        // 1. ESTADO E GERAÇÃO DE DADOS DO SIMULADOR
+        // ==========================================
+        let currentScenario = 'reversal'; // 'reversal' | 'trend' | 'range'
+        let marketData = [];
+        let anchorIndex = 36; // Índice padrão da âncora (ex: início da tarde)
+        let hoverIndex = -1;
+
+        const scenarioDescriptions = {
+            reversal: "<strong>Cenário de Reversão à Tarde:</strong> O ativo cai fortemente pela manhã com alto volume, puxando o VWAP Diário (ciano) para baixo. Às 13:30 ocorre uma reversão compradora: note como o VWAP Diário demora a reagir devido ao volume acumulado da manhã, enquanto o <strong class='text-amber-800'>VWAP Ancorado (âmbar)</strong> acompanha imediatamente a nova tendência de alta.",
+            trend: "<strong>Cenário Direcional (Tendência de Alta):</strong> Após abertura forte, o preço se sustenta acima do VWAP Diário inclinado para cima. Recuos até a linha do VWAP ou até a banda de +1σ atuam como suportes dinâmicos defendidos por algoritmos institucionais.",
+            range: "<strong>Cenário Lateral (Retorno à Média):</strong> Sem fluxo direcional claro, o VWAP Diário permanece praticamente horizontal. Os afastamentos até as bandas de +2σ e -2σ marcam extremos de exaustão, gerando oportunidades de retorno ao eixo central."
+        };
+
+        // Gera 66 candles intradiários simulando um pregão (09:00 às 17:10 em intervalos de 7.5 min)
+        function generateMarketData(scenario) {
+            const data = [];
+            const totalCandles = 66;
+            let price = 100.00;
+            let startMinutes = 9 * 60; // 09:00
+
+            for (let i = 0; i < totalCandles; i++) {
+                const mins = startMinutes + Math.floor(i * 7.5);
+                const hh = String(Math.floor(mins / 60)).padStart(2, '0');
+                const mm = String(mins % 60).padStart(2, '0');
+                const timeStr = `${hh}:${mm}`;
+
+                // Curva típica de volume em "U" (mais alto na abertura e fechamento, menor no almoço)
+                const sessionProgress = i / totalCandles;
+                const uShape = Math.pow((sessionProgress - 0.52) * 2, 2) + 0.35;
+                let baseVol = Math.round((800 + Math.random() * 700) * uShape * 2.2);
+
+                let drift = 0;
+                let volatility = 0.45;
+
+                if (scenario === 'reversal') {
+                    if (i < 34) {
+                        // Manhã vendedora com volume alto
+                        drift = -0.14 + (Math.random() - 0.5) * 0.35;
+                        if (i < 15) baseVol = Math.round(baseVol * 1.6);
+                    } else if (i === 34 || i === 35) {
+                        // Fundo de reversão com spike de volume
+                        drift = 0.25;
+                        baseVol = Math.round(baseVol * 2.4);
+                    } else {
+                        // Tarde compradora
+                        drift = 0.16 + (Math.random() - 0.45) * 0.32;
+                        baseVol = Math.round(baseVol * 1.15);
+                    }
+                } else if (scenario === 'trend') {
+                    // Tendência de alta consistente com breves pullbacks
+                    const isPullback = (i >= 18 && i <= 23) || (i >= 42 && i <= 47);
+                    if (isPullback) {
+                        drift = -0.12 + (Math.random() - 0.5) * 0.25;
+                        baseVol = Math.round(baseVol * 0.65); // Volume cai no pullback
+                    } else {
+                        drift = 0.11 + (Math.random() - 0.45) * 0.30;
+                        baseVol = Math.round(baseVol * 1.25);
+                    }
+                } else if (scenario === 'range') {
+                    // Oscilação senoidal em torno de 100.00
+                    const target = 100 + Math.sin(i * 0.28) * 1.85;
+                    drift = (target - price) * 0.35 + (Math.random() - 0.5) * 0.35;
+                }
+
+                const open = price;
+                const close = Number((open + drift).toFixed(2));
+                const high = Number((Math.max(open, close) + Math.random() * volatility).toFixed(2));
+                const low = Number((Math.min(open, close) - Math.random() * volatility).toFixed(2));
+
+                data.push({
+                    index: i,
+                    time: timeStr,
+                    open,
+                    high,
+                    low,
+                    close,
+                    volume: baseVol
+                });
+
+                price = close;
+            }
+
+            computeIndicators(data);
+            return data;
+        }
+
+        // Calcula VWAP Diário, Bandas de Desvio Padrão (±1σ, ±2σ) e VWAP Ancorado
+        function computeIndicators(data) {
+            let cumPV = 0;
+            let cumVol = 0;
+            let cumPV2 = 0; // Para variância ponderada pelo volume
+
+            let ancPV = 0;
+            let ancVol = 0;
+
+            for (let i = 0; i < data.length; i++) {
+                const c = data[i];
+                const typicalPrice = (c.high + c.low + c.close) / 3;
+
+                // VWAP Diário
+                cumPV += typicalPrice * c.volume;
+                cumVol += c.volume;
+                cumPV2 += (typicalPrice * typicalPrice) * c.volume;
+
+                const vwap = cumPV / cumVol;
+                const variance = Math.max(0, (cumPV2 / cumVol) - (vwap * vwap));
+                const stdDev = Math.sqrt(variance);
+
+                c.vwap = vwap;
+                c.upper1 = vwap + stdDev;
+                c.lower1 = vwap - stdDev;
+                c.upper2 = vwap + 2 * stdDev;
+                c.lower2 = vwap - 2 * stdDev;
+
+                // VWAP Ancorado a partir de anchorIndex
+                if (i >= anchorIndex) {
+                    ancPV += typicalPrice * c.volume;
+                    ancVol += c.volume;
+                    c.anchoredVwap = ancPV / ancVol;
+                } else {
+                    c.anchoredVwap = null;
+                }
+            }
+        }
+
+        // ==========================================
+        // 2. RENDERIZAÇÃO NO CANVAS HTML5 RESPONSIVO
+        // ==========================================
+        const canvas = document.getElementById('vwapCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('chart-container');
+
+        function resizeCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = container.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+            drawChart();
+        }
+
+        function drawChart() {
+            if (!marketData.length) return;
+            const rect = container.getBoundingClientRect();
+            const width = rect.width;
+            const height = rect.height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const showBands = document.getElementById('toggle-bands').checked;
+            const showAnchored = document.getElementById('toggle-anchored').checked;
+
+            // Margens internas do gráfico
+            const padLeft = 14;
+            const padRight = 64;
+            const padTop = 20;
+            const padBottom = 26;
+            const volHeightRatio = 0.22;
+
+            const plotWidth = width - padLeft - padRight;
+            const totalPlotHeight = height - padTop - padBottom;
+            const pricePlotHeight = totalPlotHeight * (1 - volHeightRatio);
+            const volPlotTop = padTop + pricePlotHeight + 8;
+            const volPlotHeight = totalPlotHeight * volHeightRatio - 8;
+
+            // Determina escala mínima e máxima de preços
+            let minPrice = Infinity;
+            let maxPrice = -Infinity;
+            let maxVol = 0;
+
+            marketData.forEach(d => {
+                minPrice = Math.min(minPrice, d.low, showBands ? d.lower2 : d.vwap);
+                maxPrice = Math.max(maxPrice, d.high, showBands ? d.upper2 : d.vwap);
+                maxVol = Math.max(maxVol, d.volume);
+            });
+
+            const priceMargin = (maxPrice - minPrice) * 0.08 || 0.5;
+            minPrice -= priceMargin;
+            maxPrice += priceMargin;
+
+            const stepX = plotWidth / marketData.length;
+            const candleWidth = Math.max(3, stepX * 0.62);
+
+            const getX = (idx) => padLeft + idx * stepX + stepX / 2;
+            const getY = (price) => padTop + ((maxPrice - price) / (maxPrice - minPrice)) * pricePlotHeight;
+
+            // 1. Grade Horizontal de Preços
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            ctx.font = '11px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#64748b';
+            ctx.textAlign = 'left';
+
+            const gridSteps = 5;
+            for (let s = 0; s <= gridSteps; s++) {
+                const pVal = minPrice + ((maxPrice - minPrice) / gridSteps) * s;
+                const y = getY(pVal);
+                ctx.beginPath();
+                ctx.moveTo(padLeft, y);
+                ctx.lineTo(width - padRight, y);
+                ctx.stroke();
+
+                ctx.fillText(pVal.toFixed(2), width - padRight + 8, y + 4);
+            }
+
+            // Linha separadora entre Preço e Volume
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.moveTo(padLeft, volPlotTop - 4);
+            ctx.lineTo(width - padRight, volPlotTop - 4);
+            ctx.stroke();
+
+            // 2. Bandas de Desvio Padrão (±1σ e ±2σ)
+            if (showBands) {
+                // Preenchimento suave entre +2σ e -2σ
+                ctx.fillStyle = 'rgba(79, 70, 229, 0.06)';
+                ctx.beginPath();
+                marketData.forEach((d, i) => {
+                    const x = getX(i);
+                    const y = getY(d.upper2);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                for (let i = marketData.length - 1; i >= 0; i--) {
+                    ctx.lineTo(getX(i), getY(marketData[i].lower2));
+                }
+                ctx.closePath();
+                ctx.fill();
+
+                // Linhas ±2σ
+                ['upper2', 'lower2'].forEach(key => {
+                    ctx.strokeStyle = 'rgba(79, 70, 229, 0.45)';
+                    ctx.lineWidth = 1.2;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    marketData.forEach((d, i) => {
+                        const x = getX(i);
+                        const y = getY(d[key]);
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    });
+                    ctx.stroke();
+                });
+
+                // Linhas ±1σ
+                ['upper1', 'lower1'].forEach(key => {
+                    ctx.strokeStyle = 'rgba(79, 70, 229, 0.25)';
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([2, 3]);
+                    ctx.beginPath();
+                    marketData.forEach((d, i) => {
+                        const x = getX(i);
+                        const y = getY(d[key]);
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    });
+                    ctx.stroke();
+                });
+                ctx.setLineDash([]);
+            }
+
+            // 3. Linha Vertical da Âncora do VWAP Ancorado
+            if (showAnchored && anchorIndex >= 0 && anchorIndex < marketData.length) {
+                const ax = getX(anchorIndex);
+                ctx.strokeStyle = 'rgba(217, 119, 6, 0.45)';
+                ctx.lineWidth = 1.2;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(ax, padTop);
+                ctx.lineTo(ax, volPlotTop + volPlotHeight);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Etiqueta superior da âncora
+                ctx.fillStyle = '#b45309';
+                ctx.font = 'bold 10px "Inter", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('▼ ÂNCORA', ax, padTop - 6);
+            }
+
+            // 4. Candles de Preço e Barras de Volume
+            marketData.forEach((d, i) => {
+                const x = getX(i);
+                const isBull = d.close >= d.open;
+                const color = isBull ? '#059669' : '#e11d48';
+
+                // Pavio (High - Low)
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(x, getY(d.high));
+                ctx.lineTo(x, getY(d.low));
+                ctx.stroke();
+
+                // Corpo do Candle
+                const yOpen = getY(d.open);
+                const yClose = getY(d.close);
+                const bodyTop = Math.min(yOpen, yClose);
+                const bodyHeight = Math.max(1.5, Math.abs(yClose - yOpen));
+
+                ctx.fillStyle = color;
+                ctx.fillRect(x - candleWidth / 2, bodyTop, candleWidth, bodyHeight);
+
+                // Barra de Volume
+                const vHeight = (d.volume / maxVol) * volPlotHeight;
+                ctx.fillStyle = isBull ? 'rgba(5, 150, 105, 0.28)' : 'rgba(225, 29, 72, 0.28)';
+                ctx.fillRect(x - candleWidth / 2, volPlotTop + volPlotHeight - vHeight, candleWidth, vHeight);
+
+                // Rótulos de horário no eixo X a cada 11 candles
+                if (i % 11 === 0) {
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(d.time, x, height - 8);
+                }
+            });
+
+            // 5. Linha Principal do VWAP Diário (Ciano Escuro)
+            ctx.strokeStyle = '#0891b2';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            marketData.forEach((d, i) => {
+                const x = getX(i);
+                const y = getY(d.vwap);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // 6. Linha do VWAP Ancorado (Âmbar)
+            if (showAnchored) {
+                ctx.strokeStyle = '#d97706';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                let started = false;
+                marketData.forEach((d, i) => {
+                    if (d.anchoredVwap !== null) {
+                        const x = getX(i);
+                        const y = getY(d.anchoredVwap);
+                        if (!started) {
+                            ctx.moveTo(x, y);
+                            started = true;
+                        } else {
+                            ctx.lineTo(x, y);
+                        }
+                    }
+                });
+                ctx.stroke();
+            }
+
+            // 7. Mira (Crosshair) ao passar o mouse
+            if (hoverIndex >= 0 && hoverIndex < marketData.length) {
+                const d = marketData[hoverIndex];
+                const hx = getX(hoverIndex);
+                const hy = getY(d.close);
+
+                ctx.strokeStyle = 'rgba(71, 85, 105, 0.45)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+
+                // Vertical
+                ctx.beginPath();
+                ctx.moveTo(hx, padTop);
+                ctx.lineTo(hx, volPlotTop + volPlotHeight);
+                ctx.stroke();
+
+                // Horizontal
+                ctx.beginPath();
+                ctx.moveTo(padLeft, hy);
+                ctx.lineTo(width - padRight, hy);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Destaque no preço do eixo Y
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(width - padRight + 2, hy - 9, padRight - 4, 18);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(d.close.toFixed(2), width - padRight + 8, hy + 3);
+            }
+        }
+
+        // Atualiza o HUD superior com os valores do candle sob o cursor
+        function updateHUD(idx) {
+            const targetIdx = (idx >= 0 && idx < marketData.length) ? idx : marketData.length - 1;
+            const d = marketData[targetIdx];
+            if (!d) return;
+
+            document.getElementById('hud-time').textContent = d.time;
+            const closeEl = document.getElementById('hud-close');
+            closeEl.textContent = `R$ ${d.close.toFixed(2)}`;
+            closeEl.className = d.close >= d.open ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold';
+
+            document.getElementById('hud-vol').textContent = d.volume.toLocaleString('pt-BR');
+            document.getElementById('hud-vwap').textContent = `R$ ${d.vwap.toFixed(2)}`;
+            document.getElementById('hud-avwap').textContent = d.anchoredVwap !== null ? `R$ ${d.anchoredVwap.toFixed(2)}` : 'Antes da âncora';
+            document.getElementById('hud-bands').textContent = `${d.upper2.toFixed(2)} / ${d.lower2.toFixed(2)}`;
+        }
+
+        // Eventos de Mouse / Toque no Canvas
+        function getIndexFromEvent(e) {
+            const rect = container.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const relX = clientX - rect.left;
+            const padLeft = 14;
+            const padRight = 64;
+            const plotWidth = rect.width - padLeft - padRight;
+            const stepX = plotWidth / marketData.length;
+            const idx = Math.floor((relX - padLeft) / stepX);
+            return Math.max(0, Math.min(marketData.length - 1, idx));
+        }
+
+        canvas.addEventListener('mousemove', (e) => {
+            hoverIndex = getIndexFromEvent(e);
+            updateHUD(hoverIndex);
+            drawChart();
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            hoverIndex = -1;
+            updateHUD(-1);
+            drawChart();
+        });
+
+        // Clique reposiciona a âncora do VWAP Ancorado!
+        canvas.addEventListener('click', (e) => {
+            const clickedIdx = getIndexFromEvent(e);
+            anchorIndex = clickedIdx;
+            computeIndicators(marketData);
+            document.getElementById('anchor-time-badge').textContent = marketData[anchorIndex].time;
+            document.getElementById('toggle-anchored').checked = true;
+            updateHUD(clickedIdx);
+            drawChart();
+        });
+
+        function setScenario(scenario) {
+            currentScenario = scenario;
+
+            // Atualiza estilo dos botões
+            document.querySelectorAll('.scenario-btn').forEach(btn => {
+                btn.className = 'scenario-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition border bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900';
+            });
+            const activeBtn = document.getElementById(`btn-scenario-${scenario}`);
+            if (activeBtn) {
+                activeBtn.className = 'scenario-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border bg-cyan-50 text-cyan-800 border-cyan-300 shadow-sm';
+            }
+
+            // Define posição inicial didática da âncora conforme cenário
+            if (scenario === 'reversal') anchorIndex = 35;
+            else if (scenario === 'trend') anchorIndex = 22;
+            else anchorIndex = 16;
+
+            marketData = generateMarketData(scenario);
+            document.getElementById('scenario-description').innerHTML = scenarioDescriptions[scenario];
+            document.getElementById('anchor-time-badge').textContent = marketData[anchorIndex].time;
+            updateHUD(-1);
+            drawChart();
+        }
+
+        function regenerateData() {
+            marketData = generateMarketData(currentScenario);
+            updateHUD(-1);
+            drawChart();
+        }
+
+        // ==========================================
+        // 3. CALCULADORA INTERATIVA DA FÓRMULA VWAP
+        // ==========================================
+        const defaultCalcRows = [
+            { time: '09:00', price: 10.00, volume: 1000 },
+            { time: '09:05', price: 10.50, volume: 4000 },
+            { time: '09:10', price: 10.20, volume: 500 },
+            { time: '09:15', price: 10.60, volume: 2500 }
+        ];
+
+        let calcRows = JSON.parse(JSON.stringify(defaultCalcRows));
+
+        function renderCalcTable() {
+            const tbody = document.getElementById('calc-table-body');
+            tbody.innerHTML = '';
+
+            let cumPV = 0;
+            let cumVol = 0;
+
+            calcRows.forEach((row, index) => {
+                const pv = row.price * row.volume;
+                cumPV += pv;
+                cumVol += row.volume;
+                const vwap = cumVol > 0 ? cumPV / cumVol : 0;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3 text-slate-700 font-medium">${row.time}</td>
+                    <td class="py-2.5 px-3">
+                        <input type="number" step="0.05" min="0.01" value="${row.price.toFixed(2)}"
+                            onchange="updateCalcRow(${index}, 'price', this.value)"
+                            class="w-20 bg-white border border-slate-300 focus:border-cyan-600 rounded px-2 py-1 text-slate-900 font-semibold outline-none">
+                    </td>
+                    <td class="py-2.5 px-3">
+                        <input type="number" step="100" min="1" value="${row.volume}"
+                            onchange="updateCalcRow(${index}, 'volume', this.value)"
+                            class="w-24 bg-white border border-slate-300 focus:border-cyan-600 rounded px-2 py-1 text-slate-900 font-semibold outline-none">
+                    </td>
+                    <td class="py-2.5 px-3 text-right text-slate-700">${pv.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td class="py-2.5 px-3 text-right text-slate-500">${cumVol.toLocaleString('pt-BR')}</td>
+                    <td class="py-2.5 px-3 text-right font-bold text-cyan-700">R$ ${vwap.toFixed(2)}</td>
+                    <td class="py-2.5 px-2 text-center">
+                        ${calcRows.length > 1 ? `<button onclick="removeCalcRow(${index})" class="text-slate-400 hover:text-rose-600 px-1 font-bold" title="Remover linha">×</button>` : ''}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const finalVwap = cumVol > 0 ? cumPV / cumVol : 0;
+            document.getElementById('calc-total-vol').textContent = cumVol.toLocaleString('pt-BR');
+            document.getElementById('calc-final-vwap').textContent = `R$ ${finalVwap.toFixed(2).replace('.', ',')}`;
+        }
+
+        function updateCalcRow(index, field, val) {
+            const parsed = parseFloat(val);
+            if (!isNaN(parsed) && parsed > 0) {
+                calcRows[index][field] = parsed;
+                renderCalcTable();
+            }
+        }
+
+        function addCalcRow() {
+            const last = calcRows[calcRows.length - 1];
+            const [h, m] = last.time.split(':').map(Number);
+            const nextTotalMins = h * 60 + m + 5;
+            const nextH = String(Math.floor(nextTotalMins / 60) % 24).padStart(2, '0');
+            const nextM = String(nextTotalMins % 60).padStart(2, '0');
+
+            calcRows.push({
+                time: `${nextH}:${nextM}`,
+                price: Number((last.price + 0.15).toFixed(2)),
+                volume: 3000
+            });
+            renderCalcTable();
+        }
+
+        function removeCalcRow(index) {
+            if (calcRows.length > 1) {
+                calcRows.splice(index, 1);
+                renderCalcTable();
+            }
+        }
+
+        function resetCalcRows() {
+            calcRows = JSON.parse(JSON.stringify(defaultCalcRows));
+            renderCalcTable();
+        }
+
+        // Inicialização ao carregar a página
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function () {
+            setScenario('reversal');
+            resizeCanvas();
+            renderCalcTable();
+        };
+    </script>
+</body>
+</html>
