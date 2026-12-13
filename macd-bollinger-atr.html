@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MACD, Bandas de Bollinger e ATR: dossiê consolidado</title>
+<title>MACD, Bandas de Bollinger, ATR e VWAP: dossiê consolidado</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@600;700;800&display=swap">
 <style>
@@ -93,6 +93,13 @@ body.noscroll{overflow:hidden}main{padding-top:56px}.ctlbar{top:60px}}
 @media(prefers-reduced-motion:reduce){.cta-top:before,.cta-btn{animation:none}}
 @media print{.cta-top{display:none}}
 
+textarea{font:500 16px var(--mono);padding:9px 10px;border:2px solid var(--v);border-radius:10px;background:#fff;width:100%;height:110px}
+.scr{max-height:340px;overflow:auto}
+.q{background:#fff;border:2px solid var(--line);border-radius:20px;padding:20px 22px;margin:14px 0}.q b{display:block;margin-bottom:8px;font:700 18px var(--b)}
+.q button{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;font:500 16.5px var(--b);cursor:pointer}
+.q button:hover{border-color:var(--v)}.q button.c{background:#D5F5EE;border-color:var(--g)}.q button.w{background:#FFE3E0;border-color:var(--r)}
+.q p{margin:8px 0 0;font-size:16px;color:var(--mute)}
+button.pb:disabled{opacity:.45;cursor:not-allowed}button.pb:disabled:hover{background:#fff;color:var(--v)}
 </style>
 </head>
 <body>
@@ -106,23 +113,24 @@ body.noscroll{overflow:hidden}main{padding-top:56px}.ctlbar{top:60px}}
 <a href="https://jmelo2023.github.io/mercado/setups-indicadores-eas.html">SETUPS</a>
 <a href="https://jmelo2023.github.io/mercado/daytrade.html">DAY TRADE</a>
 
-<b>MACD · Bollinger · ATR</b><a href="#visao">1. Visão geral</a><a href="#macd">2. MACD</a><a href="#bb">3. Bandas de Bollinger</a><a href="#atr">4. ATR</a><a href="#casos">5. Casos integrados</a><a href="#calc">6. Calculadora WIN</a><a href="#pesq">7. Pesquisa e validação</a><a href="#audit">8. Auditoria dos arquivos</a><a href="#refs">9. Fontes</a></nav>
+<b>MACD · Bollinger · ATR · VWAP</b><a href="#visao">1. Visão geral</a><a href="#macd">2. MACD</a><a href="#bb">3. Bandas de Bollinger</a><a href="#atr">4. ATR</a><b style="margin-top:18px">VWAP</b><a href="#resumo">5. Resumo do VWAP</a><a href="#formula">6. Cálculo</a><a href="#variantes">7. Variantes e bandas</a><a href="#leitura">8. Leitura nos gráficos</a><a href="#setups">9. Usos e setups</a><a href="#estrategias">10. Estratégias operacionais</a><a href="#atraso">11. Atraso à tarde</a><a href="#simulador">12. Simulador e AVWAP</a><a href="#experimento">13. Experimento VWAP</a><a href="#b3">14. B3 e plataformas</a><a href="#evidencia">15. Evidências do VWAP</a><a href="#ea">16. VWAP em EAs</a><b style="margin-top:18px">Integração</b><a href="#casos">17. Casos integrados</a><a href="#confluencia">18. Confluência com o VWAP</a><a href="#calc">19. Calculadora WIN</a><a href="#pesq">20. Pesquisa e validação</a><a href="#audit">21. Auditoria dos arquivos</a><a href="#quiz">22. Quiz e glossário</a><a href="#refs">23. Fontes</a></nav>
 <main>
 <header><span class="eb">Dossiê de estudo · versão consolidada</span>
-<h1>MACD, Bandas de Bollinger e ATR: momento, volatilidade e risco em um só método</h1>
-<p>Três indicadores, três perguntas diferentes. Este dossiê reúne e refaz os seus materiais anteriores: fórmulas conferidas, gráficos calculados a partir dos CSVs, três casos auditáveis do WIN e calculadora de risco em reais.</p>
-<div class="kpis"><div><b>3 papéis</b><span>momento, volatilidade e risco</span></div><div><b>3 casos</b><span>450 barras auditáveis em CSV</span></div><div><b>R$ 0,20</b><span>por ponto do WIN, tick de 5</span></div><div><b>Sem promessa</b><span>dados sintéticos, só estudo</span></div></div></header>
+<h1>MACD, Bandas de Bollinger, ATR e VWAP: momento, volatilidade, risco e preço médio em um só método</h1>
+<p>Quatro ferramentas, quatro perguntas diferentes: MACD, Bollinger e ATR, mais o VWAP do estudo dedicado, agora no mesmo dossiê. Este material reúne e refaz os materiais anteriores: fórmulas conferidas, gráficos calculados a partir dos CSVs, três casos auditáveis do WIN e calculadora de risco em reais.</p>
+<div class="kpis"><div><b>4 papéis</b><span>momento, volatilidade, risco e preço médio</span></div><div><b>3 casos</b><span>450 barras auditáveis em CSV</span></div><div><b>R$ 0,20</b><span>por ponto do WIN, tick de 5</span></div><div><b>Sem promessa</b><span>dados sintéticos, só estudo</span></div></div></header>
 
 <section id="visao"><p class="kick">Visão geral</p><h2>Quem responde a qual pergunta</h2>
 <p class="sub">A combinação só faz sentido quando cada ferramenta tem uma função distinta. Sobrepor três indicadores que usam o mesmo preço não gera três confirmações independentes.</p>
-<div class="g3">
+<div class="g2">
 <div class="card"><h4>MACD: o momento</h4><span class="big">EMA 12 − EMA 26</span><p>Mostra se o impulso recente é de alta ou de baixa e se está ganhando ou perdendo força. Não tem limites de sobrecompra e sobrevenda.</p></div>
 <div class="card"><h4>Bollinger: a volatilidade</h4><span class="big">SMA 20 ± 2σ</span><p>Diz se o preço está alto ou baixo em relação ao comportamento recente e se a volatilidade está comprimida ou expandida.</p></div>
-<div class="card"><h4>ATR: a régua de risco</h4><span class="big">True Range médio</span><p>Mede a amplitude média das barras. Serve para dimensionar o stop, exigir avanço mínimo no rompimento e comparar dias.</p></div></div>
+<div class="card"><h4>ATR: a régua de risco</h4><span class="big">True Range médio</span><p>Mede a amplitude média das barras. Serve para dimensionar o stop, exigir avanço mínimo no rompimento e comparar dias.</p></div><div class="card"><h4>VWAP: o preço médio do dia</h4><span class="big">Σ(P×V) ÷ ΣV</span><p>Mostra onde o mercado negociou, em média e em volume, desde a abertura. É benchmark de execução antes de ser sinal: serve de viés, de alvo da reversão e de referência de pullback.</p></div></div>
 <div class="tw"><table><thead><tr><th>Indicador</th><th>Pergunta que responde</th><th>Saída típica</th><th>O que NÃO responde</th></tr></thead><tbody>
 <tr><td><b>MACD</b></td><td>O impulso está a favor ou contra?</td><td>Filtro de direção e de força</td><td>A direção do próximo candle</td></tr>
 <tr><td><b>Bollinger</b></td><td>O preço está esticado ou comprimido?</td><td>Contexto: compressão, expansão, faixa</td><td>Se vai reverter ou continuar</td></tr>
-<tr><td><b>ATR</b></td><td>Quanto o preço costuma andar por barra?</td><td>Distância de stop, avanço mínimo, tamanho de posição</td><td>Direção. É um indicador sem direção</td></tr></tbody></table></div>
+<tr><td><b>ATR</b></td><td>Quanto o preço costuma andar por barra?</td><td>Distância de stop, avanço mínimo, tamanho de posição</td><td>Direção. É um indicador sem direção</td></tr>
+<tr><td><b>VWAP</b></td><td>Onde está o preço médio pago hoje?</td><td>Viés do dia, alvo de reversão, referência de pullback</td><td>Previsão: o preço só o respeita por hábito de mercado, sem prova pública</td></tr></tbody></table></div>
 <div class="note r"><b>Três confirmações que não são três:</b> MACD, sinal e histograma são transformações da mesma série. Pela fórmula, o histograma cruzar zero é exatamente o mesmo evento de o MACD cruzar o sinal.</div></section>
 
 <section id="macd"><p class="kick">Indicador 1</p><h2>MACD: anatomia, leitura e parâmetros</h2>
@@ -179,6 +187,176 @@ body.noscroll{overflow:hidden}main{padding-top:56px}.ctlbar{top:60px}}
 <tr><td>Trailing</td><td>Subir o stop a k × ATR da máxima desde a entrada</td><td>Em lateral, o trailing devolve ganhos</td></tr></tbody></table></div>
 <div class="tool"><h4 style="margin-top:0">Stop por ATR em pontos e reais</h4><div class="ctl"><label>Caso<select id="ac"><option value="caso1">Caso 1</option><option value="caso2">Caso 2</option><option value="caso3">Caso 3</option></select></label><label>Barra de decisão<input id="ab" type="number" value="100" min="20" max="148"></label><label>Múltiplo k: <span id="akv">1,5</span><input id="ak" type="range" min="0.5" max="3" step="0.1" value="1.5"></label></div><div class="stat" id="as"></div></div></section>
 
+<section id="resumo"><p class="kick">Em uma página</p><h2>O que a varredura mostrou</h2>
+<p class="sub">Reuni material educacional de corretoras e plataformas (StockCharts, BabyPips, TradingView, MQL5), análise de execução institucional (Bloomberg, arXiv) e tentativas de replicação de estratégias. As conclusões abaixo separam o que é definição, o que é prática e o que é afirmação sem prova.</p>
+<div class="g3">
+<div class="card"><h4>É um benchmark antes de ser um sinal</h4><p>O VWAP nasceu como referência de execução: onde, em média, o mercado negociou. Servir de régua para avaliar uma ordem é diferente de prever o próximo movimento.</p></div>
+<div class="card"><h4>É uma média que acumula</h4><p>Cada candle novo pesa menos. Por isso o VWAP acompanha o preço com atraso crescente ao longo do dia e é pouco confiável nos primeiros candles.</p></div>
+<div class="card"><h4>O que decide o resultado é o regime</h4><p>Em tendência, o preço tende a ficar de um lado do VWAP. Em dia lateral, cruza o VWAP repetidamente. Estratégias que ignoram essa diferença sofrem com custos.</p></div></div>
+<div class="note v"><b>Ponto de partida honesto:</b> não achei evidência independente e robusta de que operar o VWAP gere vantagem líquida de custos. Há relatos entusiasmados, replicações bem mais fracas e muita sensibilidade a spread e execução. Trate o VWAP como contexto de leitura e hipótese a testar, não como método comprovado.</div></section><section id="formula"><p class="kick">Fundamentos</p><h2>Como o VWAP é calculado</h2>
+<p class="sub">A conta é simples e as fontes concordam: soma acumulada do preço típico vezes o volume, dividida pelo volume acumulado, a partir da abertura da sessão.</p>
+<div class="tw"><table><thead><tr><th>Passo</th><th>Conta</th><th>Observação</th></tr></thead><tbody>
+<tr><td>1. Preço típico</td><td><code>TP = (máxima + mínima + fechamento) ÷ 3</code></td><td>Em vez do fechamento. O VWAP “verdadeiro” usaria cada negócio</td></tr>
+<tr><td>2. Preço × volume</td><td><code>PV = TP × volume do candle</code></td><td>Candles com mais volume pesam mais</td></tr>
+<tr><td>3. Acumular</td><td><code>ΣPV</code> e <code>ΣV</code> desde a abertura</td><td>Reinicia no começo de cada sessão</td></tr>
+<tr><td>4. Dividir</td><td><code>VWAP = ΣPV ÷ ΣV</code></td><td>O primeiro valor é sempre o preço típico do primeiro candle</td></tr></tbody></table></div>
+<div class="g3">
+<div class="card"><h4>Tick ou candle?</h4><p>O VWAP tradicional usa cada negócio. Plataformas gráficas usam candles de 1 a 60 minutos, que é uma aproximação. Quanto menor o candle, mais próximo do original.</p></div>
+<div class="card"><h4>VWAP × média móvel</h4><p>A média móvel pesa por tempo e olha os últimos n candles, inclusive do dia anterior. O VWAP pesa por volume e só olha o dia. No fim da sessão, pode ficar parecido com uma média do dia inteiro.</p></div>
+<div class="card"><h4>Não existe VWAP diário</h4><p>O cálculo é intradiário. Em gráficos diários, semanais e mensais ele não está definido da forma tradicional, e só vale como VWAP ancorada ou de período escolhido.</p></div></div>
+<h3>Calculadora passo a passo</h3>
+<div class="tool"><div class="ctl"><label>Candles (um por linha: máxima, mínima, fechamento, volume)<textarea id="vcl"></textarea></label><div><label>Preço de abertura do primeiro candle<input id="vop" type="number" value="128000"></label></div></div>
+<button class="btn" id="vcb" type="button">Calcular</button><div class="stat" id="vcs"></div><div class="fig" style="margin-top:16px"><div id="vch"></div></div><div class="tw scr"><table id="vct" style="min-width:760px"></table></div></div></section><section id="variantes"><p class="kick">Variantes</p><h2>Sessão, ancorada e bandas</h2>
+<div class="g2">
+<div class="card"><h4>VWAP de sessão</h4><p>A versão padrão: reinicia a cada pregão. É a mais usada em day trade de WIN e WDO.</p></div>
+<div class="card"><h4>VWAP ancorada (AVWAP)</h4><p>Começa em uma barra escolhida: topo ou fundo relevante, gap, evento, abertura de um período. Popularizada por Brian Shannon. Mostra o preço médio pago desde aquele ponto, em volume.</p></div></div>
+<div class="note"><b>A âncora é uma escolha, e escolha pode virar viés.</b> As fontes destacam que âncoras irrelevantes reduzem a utilidade e que a AVWAP se comporta mal em volume baixo. Se a âncora é escolhida olhando o gráfico depois do movimento, ela sempre “funciona”. Defina regras de âncora antes (por exemplo, “o mínimo do dia anterior”).</div>
+<h3>Bandas de desvio padrão ponderado</h3>
+<div class="tw"><table><thead><tr><th>Item</th><th>Fórmula</th></tr></thead><tbody>
+<tr><td>Variância ponderada</td><td><code>σ² = Σ(V × TP²) ÷ ΣV − VWAP²</code></td></tr><tr><td>Bandas</td><td><code>VWAP ± k × σ</code>, com k = 1, 2 ou 3 (ou outros multiplicadores)</td></tr></tbody></table></div>
+<p>Dois pontos de implementação: o desvio é <b>ponderado pelo volume</b> e <b>populacional</b> (divide-se por N, e não por N − 1, ao contrário do Bollinger), e as plataformas diferem em detalhes, como calcular os desvios em torno do VWAP final ou do VWAP de cada instante. Compare a banda da sua plataforma com a sua própria conta antes de usá-la em um robô.</p>
+<h3>Laboratório do VWAP</h3>
+<div class="tool"><div class="ctl"><label>Tipo de dia<select id="lt"><option value="tend">Tendência de alta</option><option value="tendb">Tendência de baixa</option><option value="lat">Lateral (rotação)</option><option value="rev">Reversão no meio do dia</option><option value="rand">Passeio aleatório</option></select></label>
+<label>Âncora (número da barra, vazio = nenhuma)<input id="la" type="number" min="0" max="53" placeholder="ex.: 20"></label>
+<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:end"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="lb1" checked>Bandas ±1σ</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="lb2" checked>Bandas ±2σ</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="le9">EMA 9</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="lm">Média móvel de 20 candles</label></div></div>
+<button class="pb" id="lnew" type="button">Gerar outro dia</button><div class="fig" style="margin-top:14px"><div id="lch"></div></div><div class="stat" id="lst"></div></div></section><section id="leitura"><p class="kick">Leitura</p><h2>O que o VWAP mostra nos gráficos</h2>
+<div class="lg"><span><i style="background:#FF9A1F"></i>VWAP da sessão</span><span><i style="background:#5B21FF"></i>Bandas ±1σ e ±2σ</span><span><i style="background:#FF2D8F"></i>VWAP ancorada</span></div>
+<h3>Dia de tendência</h3><p>O preço fica majoritariamente de um lado do VWAP, que sobe junto com ele. Os recuos até o VWAP são os pontos que muitos operadores observam para entrar a favor da tendência. Em tendência forte, o VWAP pode ficar longe do preço por horas.</p>
+<div class="fig"><h4>Tendência: recuos até o VWAP</h4><div id="f-tend"></div></div>
+<h3>Dia lateral (rotação)</h3><p>O preço cruza o VWAP várias vezes e as bandas funcionam como extremos do dia. Esse é o ambiente em que a reversão à média tem mais chance, e também o em que cruzamentos do VWAP geram vários sinais ruins.</p>
+<div class="fig"><h4>Lateral: reversão nas bandas</h4><div id="f-lat"></div></div>
+<h3>Perda do VWAP e reversão</h3><p>Depois de passar a maior parte do tempo acima, o preço fecha abaixo do VWAP e o testa por baixo. A leitura é de enfraquecimento, e não de garantia de queda.</p>
+<div class="fig"><h4>Perda do VWAP</h4><div id="f-rev"></div></div>
+<h3>Vários dias: reinício da sessão e VWAP ancorada</h3><p>A linha laranja reinicia a cada pregão (o salto é esperado). As linhas tracejadas partem de âncoras: o fundo do primeiro dia e o gap do segundo. No dia 2, a linha rosa (AVWAP do gap) coincide com a laranja, porque a âncora é a própria abertura do dia.</p>
+<div class="fig"><h4>Três pregões</h4><div id="f-multi"></div></div>
+<div class="note r"><b>Primeiros candles:</b> nos primeiros minutos, o VWAP usa pouquíssimos dados e “gruda” no preço. Qualquer sinal de cruzamento nesse trecho tem pouco significado. Defina um número mínimo de candles antes de usar o VWAP em regra.</div></section><section id="setups"><p class="kick">Aplicações</p><h2>Seis usos do VWAP e o que cada um precisa especificar</h2>
+<div class="tw"><table style="min-width:960px"><thead><tr><th>Uso</th><th>Ideia</th><th>Filtros e stop</th><th>Falha típica</th></tr></thead><tbody>
+<tr><td><b>1. Pullback ao VWAP a favor</b></td><td>Em tendência, entrar no teste do VWAP, com candle de retomada</td><td>VWAP inclinado e preço do mesmo lado por 2 fechamentos; stop além do VWAP ou por ATR</td><td>O “pullback” vira reversão e o preço perde o VWAP</td></tr>
+<tr><td><b>2. Reversão nas bandas</b></td><td>Fechamento fora de ±kσ e retorno para dentro, com alvo no VWAP</td><td>Só em regime lateral (ADX baixo, VWAP plano); stop além de 1σ adicional</td><td>Tendência forte em que o preço “anda na banda”</td></tr>
+<tr><td><b>3. Cruzamento do VWAP</b></td><td>Comprar acima e vender abaixo do VWAP, como no estudo “Holy Grail”</td><td>Número mínimo de candles, filtro de tendência, custos incluídos</td><td>Giro altíssimo e custos corroem o resultado</td></tr>
+<tr><td><b>4. Gap e retomada do VWAP</b></td><td>Em dia de gap, observar se o preço retoma ou perde o VWAP</td><td>Exigir fechamento e volume; evitar os primeiros candles</td><td>Gap fecha e o VWAP não diz nada</td></tr>
+<tr><td><b>5. VWAP ancorada</b></td><td>Usar o preço médio desde um fundo, topo ou evento como suporte e resistência</td><td>Regra fixa de âncora; confluência com outros níveis</td><td>Âncora escolhida depois do fato</td></tr>
+<tr><td><b>6. VWAP como alvo e benchmark</b></td><td>Alvo parcial na reversão à média; avaliar se suas execuções foram melhores que o VWAP do dia</td><td>Comparar compras abaixo e vendas acima do VWAP do período</td><td>Confundir “abaixo do VWAP” com “boa decisão”: ele não mede o risco corrido</td></tr></tbody></table></div></section><section id="estrategias"><p class="kick">Estratégias</p><h2>Principais estratégias operacionais com o VWAP</h2>
+<p class="sub">Três famílias cobrem a maior parte do uso intradiário: seguir a tendência no recuo, apostar no retorno à média nos extremos e entrar no rompimento quando o preço sai de uma compressão. Cada uma pertence a um regime. Os exemplos são sintéticos, gerados na página, e mostram uma operação cada: ilustram a regra, não provam desempenho.</p>
+<div class="note v"><b>Primeiro o regime, depois a estratégia.</b> VWAP inclinado com o preço de um lado indica tendência; VWAP plano com cruzamentos indica lateralidade; compressão seguida de expansão indica rompimento. Usar a estratégia no regime errado é a falha típica de cada uma.</div>
+
+<h3>1. Pullback na tendência</h3>
+<p>Em dia de tendência, os recuos até o VWAP são os pontos que muitos operadores observam para entrar a favor. A operação compra o teste do VWAP quando o candle retoma a direção (na baixa, é o espelho: vender o reteste por baixo).</p>
+<div class="rules"><div><b>Contexto</b>VWAP inclinado a favor, dois fechamentos do mesmo lado, depois do candle 8</div><div><b>Gatilho</b>Mínima toca o VWAP e o candle fecha de alta acima dele; entrada na abertura seguinte</div><div><b>Stop e alvo</b>Stop abaixo da mínima do candle de sinal; alvo de 2R ou topo anterior</div><div><b>Falha típica</b>O recuo vira reversão: fechamento abaixo do VWAP e reteste por baixo</div></div>
+<div class="fig"><h4>Exemplo: pullback ao VWAP em dia de alta</h4><div id="e-pb"></div></div>
+
+<h3>2. Retorno à média (bandas ±2σ)</h3>
+<p>Em dia lateral, o preço oscila em torno do VWAP e as bandas funcionam como extremos. A operação espera o fechamento <b>voltar para dentro</b> de ±2σ e mira o VWAP. Não é comprar a primeira vez que a banda é tocada.</p>
+<div class="rules"><div><b>Contexto</b>VWAP plano e cruzamentos frequentes; filtro de lateralidade (inclinação do VWAP ou ADX baixo)</div><div><b>Gatilho</b>Fechamento anterior fora de ±2σ e fechamento atual de volta para dentro</div><div><b>Stop e alvo</b>Stop 1σ além da banda; alvo no VWAP, com parcial em ±1σ</div><div><b>Falha típica</b>Tendência forte em que o preço “anda na banda” com fechamentos seguidos fora</div></div>
+<div class="fig"><h4>Exemplo: retorno ao VWAP a partir de ±2σ</h4><div id="e-rm"></div></div>
+<div class="note r"><b>σ não é probabilidade.</b> Em uma distribuição normal, ±2σ cobriria cerca de 95% dos casos, mas preços intradiários não são normais e a banda acumulada muda ao longo do dia. Ela mede distância, não chance de reversão.</div>
+
+<h3>3. Rompimento com expansão</h3>
+<p>Depois de uma compressão (candles pequenos, preço colado ao VWAP, volume em queda), a operação entra quando um candle sai do intervalo com amplitude e volume maiores que o normal. A expansão é o filtro: sem ela, o rompimento tende a ser falso.</p>
+<div class="rules"><div><b>Contexto</b>Faixa estreita ao redor do VWAP por várias barras, volume abaixo da média</div><div><b>Gatilho</b>Fechamento acima da máxima das 8 barras anteriores e de VWAP + 1σ, com amplitude e volume ≥ 1,3× a média recente</div><div><b>Stop e alvo</b>Stop no mais próximo entre a mínima do candle e o VWAP; alvo de 2R ou saída pelo VWAP</div><div><b>Falha típica</b>Rompimento sem volume que devolve o preço ao VWAP</div></div>
+<div class="fig"><h4>Exemplo: rompimento após compressão (faixa laranja)</h4><div id="e-rp"></div></div>
+<div class="tw"><table style="min-width:820px"><thead><tr><th>Estratégia</th><th>Regime</th><th>Frequência</th><th>Sensível a custo?</th><th>Pior cenário</th></tr></thead><tbody>
+<tr><td><b>Pullback</b></td><td>Tendência</td><td>Média</td><td>Moderadamente</td><td>Reversão disfarçada de recuo</td></tr>
+<tr><td><b>Retorno à média ±2σ</b></td><td>Lateral</td><td>Baixa (a banda é rara)</td><td>Pouco, pelo baixo giro</td><td>Dia de tendência: perdas em série contra o preço</td></tr>
+<tr><td><b>Rompimento com expansão</b></td><td>Pós-compressão</td><td>Baixa</td><td>Muito, por causa de slippage</td><td>Falso rompimento com stop curto</td></tr></tbody></table></div></section><section id="atraso"><p class="kick">Atraso</p><h2>Como minimizar o atraso (lagging) no período da tarde</h2>
+<p class="sub">O VWAP de sessão é uma média acumulada: o volume acumulado só cresce e cada candle novo pesa menos. À tarde, o preço pode andar centenas de pontos e o VWAP mal se mexe. <b>Não existe versão sem atraso</b>: toda correção troca atraso por ruído (mais cruzamentos). Candle de tempo gráfico menor não resolve, porque o peso vem do volume acumulado.</p>
+<div class="g3">
+<div class="card"><h4>VWAP reiniciada ou ancorada à tarde</h4><p>Começa em 13h ou em outro ponto fixo e descarta a memória da manhã. Custo: fica instável nos primeiros candles, como na abertura, e deixa de ser o preço médio do dia.</p></div>
+<div class="card"><h4>Janela móvel</h4><p>VWAP só dos últimos N candles. N pequeno reage rápido e cruza muito; N grande se aproxima da sessão. Também deixa de ser o preço médio do dia.</p></div>
+<div class="card"><h4>Decaimento por volume</h4><p>Candles antigos pesam cada vez menos (meia-vida em candles). Evita o corte brusco da janela, com um parâmetro a calibrar.</p></div>
+<div class="card"><h4>AVWAP em evento</h4><p>Ancorar em topo, fundo ou gap relevante do dia mostra o preço médio pago desde ali. A regra de âncora deve existir antes de olhar o gráfico.</p></div>
+<div class="card"><h4>Bandas na mesma janela</h4><p>Calcule o σ na mesma janela da linha. O σ da sessão inteira à tarde é largo e deixa as bandas distantes demais.</p></div>
+<div class="card"><h4>VWAP como contexto, não gatilho</h4><p>Use o VWAP de sessão para o viés e um gatilho mais rápido (EMA 9, estrutura de topos e fundos, ATR) para a entrada.</p></div></div>
+<h3>Compare as linhas no mesmo dia</h3>
+<div class="tool"><div class="ctl"><label>Tipo de dia<select id="gt"><option value="tend">Tendência de alta</option><option value="tendb">Tendência de baixa</option><option value="rev">Reversão no meio do dia</option><option value="lat">Lateral</option></select></label>
+<label>Âncora da tarde: <span id="gav"></span><input id="ga" type="range" min="18" max="27" value="24"></label>
+<label>Janela móvel (candles): <span id="gnv"></span><input id="gn" type="range" min="6" max="30" value="12"></label>
+<label>Meia-vida do decaimento (candles): <span id="ghv"></span><input id="gh" type="range" min="3" max="30" value="10"></label></div>
+<button class="pb" id="gnew" type="button">Gerar outro dia</button><div class="fig" style="margin-top:14px"><div id="g-ch"></div></div><div class="tw"><table id="g-tb" style="min-width:760px"></table></div><div class="stat" id="g-st"></div></div>
+<div class="note"><b>Como ler a tabela:</b> a janela de medição é de 14h até o fim. “Responsividade” compara quanto a linha se moveu com quanto o preço se moveu em 3 candles. Quanto mais perto de 100%, menor o atraso, e quase sempre mais cruzamentos. Os dias são sintéticos: o objetivo é ver o compromisso, e não escolher um vencedor.</div></section><section id="simulador"><p class="kick">Prática</p><h2>Simulador de pregão intradiário &amp; VWAP ancorado</h2>
+<p class="sub">Os candles aparecem um a um, sem olhar o futuro (a escala de preço também só considera o que já aconteceu). Compre, venda, zere e ancore um VWAP em qualquer candle para ver o preço médio pago desde ali. Ordens a mercado no fechamento do candle atual, sem slippage nem fila; o custo é debitado na saída e a posição é zerada no último candle.</p>
+<div class="tool"><div class="ctl"><label>Tipo de pregão<select id="st"><option value="x">Aleatório (oculto até o fim)</option><option value="tend">Tendência de alta</option><option value="tendb">Tendência de baixa</option><option value="lat">Lateral</option><option value="rev">Reversão no meio do dia</option><option value="rand">Passeio aleatório</option></select></label><label>Custo por operação (pontos, ida e volta)<input id="sc" type="number" min="0" value="10"></label></div>
+<div class="chips"><button class="pb act" id="s1" type="button">Avançar 1 candle</button><button class="pb act" id="s5" type="button">Avançar 5</button><button class="pb act" id="sauto" type="button">▶ Auto</button><button class="pb" id="snew" type="button">Novo pregão</button></div>
+<div class="chips"><button class="pb act" id="sb" type="button">Comprar</button><button class="pb act" id="ss2" type="button">Vender</button><button class="pb act" id="sz" type="button">Zerar</button><button class="pb act" id="sa0" type="button">Âncora neste candle</button><button class="pb act" id="sa1" type="button">Âncora na mínima do dia</button><button class="pb act" id="sa2" type="button">Âncora na máxima do dia</button><button class="pb act" id="sa3" type="button">Limpar âncora</button></div>
+<div class="fig"><div id="sch"></div></div><div class="stat" id="ss"></div><p class="cap" id="sm" style="margin-top:12px"></p></div>
+<div class="g3"><div class="card"><h4>Âncora no extremo</h4><p>O AVWAP do fundo (ou do topo) do dia mostra o preço médio de quem comprou (ou vendeu) a partir dali. Preço acima dele, com a linha inclinada, indica controle de quem entrou no fundo.</p></div>
+<div class="card"><h4>Âncora no candle atual</h4><p>Útil para marcar um evento (gap, notícia, perda do VWAP). Nos primeiros candles depois da âncora a linha gruda no preço, como o VWAP na abertura.</p></div>
+<div class="card"><h4>O que treinar</h4><p>Decida a regra antes de avançar: onde entra, onde sai, qual regime exige. Anote a distância em σ de cada entrada: a legenda do gráfico a registra.</p></div></div></section><section id="experimento"><p class="kick">Experimento</p><h2>Cruzamentos e reversões em 60 dias simulados</h2>
+<p class="sub">Sessenta pregões sintéticos de 54 candles (15 de cada tipo: tendência, lateral, reversão e passeio aleatório). Duas regras mecânicas são aplicadas a todos. O objetivo é ver como o resultado depende do regime e do custo por operação, e não estimar desempenho real.</p>
+<div class="note"><b>Como ler:</b> os dias foram construídos por mim. A tendência tem deriva embutida, o lateral reverte à média e o aleatório não tem vantagem nenhuma. Qualquer lucro aparece onde eu coloquei estrutura, e não porque o VWAP “descobriu” algo. A lição está na relação entre regime, número de operações e custo.</div>
+<div class="tool"><div class="ctl"><label>Custo por operação (pontos, ida e volta): <span id="xcv">10</span><input id="xc" type="range" min="0" max="40" step="1" value="10"></label><label>Banda da reversão (k × σ)<select id="xk"><option value="1">1σ</option><option value="1.5">1,5σ</option><option value="2" selected>2σ</option></select></label></div>
+<div class="fig"><div id="xeq"></div></div><div class="tw"><table id="xtb" style="min-width:820px"></table></div></div>
+<p><b>Regras:</b> <b>Cruzamento</b>: a partir do candle 8, comprar quando o fechamento passa para cima do VWAP e vender quando passa para baixo; inverter a posição no cruzamento oposto; zerar no último candle. <b>Reversão</b>: a partir do candle 8, comprar quando o fechamento volta para dentro da banda inferior vindo de fora (e vender no espelho); sair ao tocar o VWAP, no stop de 1σ além da banda ou no último candle. Custo debitado a cada operação.</p></section><section id="b3"><p class="kick">Brasil</p><h2>VWAP na B3 e nas plataformas</h2>
+<div class="g3">
+<div class="card"><h4>Sessão e reinício</h4><p>No WIN e no WDO, a sessão do dia define o reinício. Em ações, confira se o VWAP inclui o leilão de abertura e o de fechamento: depende da plataforma. Em dia de rolagem com símbolo contínuo, verifique a qual contrato o dado pertence.</p></div>
+<div class="card"><h4>Volume real × volume de ticks</h4><p>O MetaTrader 5 guarda dois volumes por candle. Em bolsa, o volume real (contratos negociados) deve vir preenchido; em forex e CFDs, costuma vir só o de ticks, que conta atualizações de preço. O VWAP com volume de ticks é só uma aproximação.</p></div>
+<div class="card"><h4>Disponibilidade</h4><p>A lista oficial de indicadores de volume da ajuda do MetaTrader 5 tem apenas Acumulação/Distribuição, Índice de fluxo de dinheiro, OBV e Volume: não há VWAP nativo. Um blog da Serasa afirma o contrário; prevalece a documentação do fabricante. No Profit, uma fonte do setor cita VWAP nativo com bandas, mas não verifiquei; confirme na sua instalação.</p></div></div>
+<div class="note r"><b>“Instituições defendem o VWAP”:</b> aparece em material de divulgação, sem dados. O VWAP é referência de execução para algumas mesas, mas não há prova pública de que o preço o respeite por esse motivo. Teste no seu ativo.</div>
+<div class="tw"><table><thead><tr><th>Cuidado</th><th>Por quê</th></tr></thead><tbody>
+<tr><td>Confirmar a fonte do volume</td><td>Volume real zerado com volume de ticks preenchido indica que o símbolo só entrega ticks</td></tr>
+<tr><td>Mesmo cálculo na pesquisa e no robô</td><td>Preço típico, volume e tratamento do leilão mudam o nível do VWAP</td></tr>
+<tr><td>Comparar com a sua plataforma</td><td>Calcule em planilha ou código e confira com o indicador antes de automatizar</td></tr>
+<tr><td>Horário do servidor</td><td>O reinício diário no código segue o horário do servidor, não o da B3</td></tr></tbody></table></div></section><section id="evidencia"><p class="kick">Evidências</p><h2>O que se sabe e o que não se sabe</h2>
+<div class="tw"><table style="min-width:980px"><thead><tr><th>Fonte</th><th>O que afirma</th><th>Limitação</th></tr></thead><tbody>
+<tr><td><b>StockCharts (Chart School)</b></td><td>Desenvolvido por investidores institucionais para executar ordens grandes sem perturbar o mercado; útil para tendência intradiária e pontos de entrada e saída; lag cresce ao longo do dia</td><td>Material educacional; não testa estratégias</td></tr>
+<tr><td><b>Bloomberg Tradebook</b> (Kingsley e Kan, 2016)</td><td>O benchmark VWAP tem falhas conhecidas: ignora o momento da execução, não mede impacto de ordens grandes e dá pouco incentivo a buscar blocos. Ao trocar o benchmark pelo preço de chegada, 41% das ordens mudam de “acima” para “abaixo” (ou o inverso)</td><td>Dados de mercados asiáticos de 2015, da própria corretora</td></tr>
+<tr><td><b>arXiv 1904.01566</b> (análise Bayesiana de custos)</td><td>Execuções por VWAP podem ser caras medidas contra o preço de chegada; o cronograma previsível expõe ordens grandes a operadores predatórios</td><td>Foco em execução institucional, não em day trade de varejo</td></tr>
+<tr><td><b>Zarattini e Aziz (2023)</b>, SSRN 4631351</td><td>Estratégia de tendência pelo VWAP no QQQ: 671% líquido de comissões em 2018–2023, Sharpe 2,1 e drawdown de 9,4%</td><td>Alto giro; os próprios autores a tratam como exploratória; resultado depende de spread, fill e custos</td></tr>
+<tr><td><b>Replicações no QuantConnect</b></td><td>Várias tentativas relatam números bem menores; com spread real o resultado cai muito, e sem spread se aproxima do artigo</td><td>Fórum informal, sem revisão por pares</td></tr>
+<tr><td><b>Pré-publicação de 2026</b> (estratégia relacionada, no SPY)</td><td>Replicação dentro da amostra com retorno bem menor que o do artigo original, e retorno fora da amostra de 9,4% em cerca de dois anos</td><td>Autor individual, sem revisão por pares; estratégia diferente do cruzamento simples; períodos diferentes dos do artigo</td></tr>
+<tr><td><b>Publicações de plataformas</b></td><td>Alegam que reversão à média no VWAP é estatisticamente significativa e que cruzamentos são ruído</td><td>Origem e método não verificados; não usar como prova</td></tr></tbody></table></div>
+<div class="note v"><b>Síntese:</b> o VWAP como benchmark de execução é amplamente usado, e tem críticas bem documentadas. Como sinal de operação, os resultados publicados são contraditórios, muito sensíveis a custos e execução, e não há replicação independente no mercado brasileiro que eu tenha encontrado.</div>
+<h3>Limites do indicador</h3>
+<div class="g2"><div class="card"><ul><li><b>Atraso crescente:</b> quanto mais candles, menos o VWAP reage.</li><li><b>Instável na abertura:</b> poucos dados e volume concentrado.</li><li><b>Depende do volume:</b> sem volume real confiável, vira média de preço.</li></ul></div>
+<div class="card"><ul><li><b>Só intradiário:</b> reinicia, e não serve como tendência de longo prazo.</li><li><b>Tendência forte:</b> o VWAP acompanha o preço e perde valor como alvo de reversão.</li><li><b>Não mede risco:</b> comprar abaixo do VWAP não é, por si, uma boa operação.</li></ul></div></div></section><section id="ea"><p class="kick">Automação</p><h2>VWAP em um EA (MQL5)</h2>
+<p class="sub">Como o MetaTrader 5 não traz VWAP nativo, o robô calcula o seu. Trechos didáticos, escritos aqui, <b>não compilados nem testados</b>: valide no Strategy Tester.</p>
+<pre class="pre" style="max-height:none">// VWAP e sigma da sessão: do início do dia até o último candle FECHADO.
+// Usa volume real quando existir; senão, volume de ticks (confira o que o símbolo entrega).
+bool VwapSessao(const string sym, ENUM_TIMEFRAMES tf, double &amp;vwap, double &amp;sigma)
+{
+   MqlDateTime d; TimeToStruct(TimeCurrent(), d);
+   d.hour=0; d.min=0; d.sec=0;
+   datetime ini = StructToTime(d);                   // início do dia (horário do servidor)
+   MqlRates r[];                                      // não-série: índice 0 = mais antigo
+   int n = CopyRates(sym, tf, ini, TimeCurrent(), r);
+   if(n &lt; 3) return false;
+   double sPV=0, sV=0, sPV2=0;
+   for(int i=0; i&lt;n-1; i++)                           // n-1 = candle em formação: fora
+   {
+      double tp = (r[i].high + r[i].low + r[i].close)/3.0;
+      double v  = (r[i].real_volume &gt; 0 ? (double)r[i].real_volume : (double)r[i].tick_volume);
+      sPV += tp*v;  sV += v;  sPV2 += tp*tp*v;
+   }
+   if(sV &lt;= 0) return false;
+   vwap  = sPV/sV;
+   double var = sPV2/sV - vwap*vwap;                  // variância ponderada, populacional
+   sigma = (var &gt; 0 ? MathSqrt(var) : 0.0);
+   return true;
+}
+
+// Pullback a favor do VWAP (exemplo). rt[] em série: [1] = último candle fechado.
+int SinalPullbackVWAP(const MqlRates &amp;rt[], double vwap, double atr, int candlesNoDia)
+{
+   if(candlesNoDia &lt; 8) return 0;                    // VWAP instável nos primeiros candles
+   if(rt[1].close&gt;vwap &amp;&amp; rt[2].close&gt;vwap &amp;&amp; rt[1].low&lt;=vwap+0.25*atr &amp;&amp; rt[1].close&gt;rt[1].open) return  1;
+   if(rt[1].close&lt;vwap &amp;&amp; rt[2].close&lt;vwap &amp;&amp; rt[1].high&gt;=vwap-0.25*atr &amp;&amp; rt[1].close&lt;rt[1].open) return -1;
+   return 0;
+}
+
+// Reversão nas bandas (exemplo): voltou para dentro de VWAP ± k*sigma.
+int SinalReversaoBandas(const MqlRates &amp;rt[], double vwap, double sigma, double k, int candlesNoDia)
+{
+   if(candlesNoDia &lt; 8 || sigma &lt;= 0) return 0;
+   if(rt[2].close &lt; vwap-k*sigma &amp;&amp; rt[1].close &gt; vwap-k*sigma) return  1;
+   if(rt[2].close &gt; vwap+k*sigma &amp;&amp; rt[1].close &lt; vwap+k*sigma) return -1;
+   return 0;
+}</pre>
+<div class="tw"><table><thead><tr><th>Decisão de implementação</th><th>Recomendação</th></tr></thead><tbody>
+<tr><td>Candle fechado</td><td>Acumular até o índice 1. Sinal com VWAP recalculado a cada tick muda o tempo todo</td></tr>
+<tr><td>Aproximação nos exemplos</td><td>O candle 2 foi comparado com o VWAP atual, não com o VWAP daquele instante. Para rigor, guarde o VWAP e o σ de cada candle</td></tr>
+<tr><td>Número mínimo de candles</td><td>Bloqueie sinais nos primeiros candles do dia</td></tr>
+<tr><td>Custos</td><td>Estratégias de cruzamento têm giro alto: simule com spread real e slippage</td></tr>
+<tr><td>Regime</td><td>Reversão em bandas só com filtro de lateralidade; pullback só com filtro de tendência</td></tr></tbody></table></div></section>
 <section id="casos"><p class="kick">Integração</p><h2>Três casos com os três indicadores</h2>
 <p class="sub">Squeeze, rompimento, momento e régua de risco em barras de 1 minuto sintéticas do WIN. Decisão no fechamento da barra 100, entrada na abertura da barra 101, stop de 1,5 × ATR (arredondado para cima ao tick de 5 pontos) e alvo de 2R. Se stop e alvo caem na mesma barra, o simulador assume o stop primeiro.</p>
 <div class="note"><b>Os números abaixo são calculados na página,</b> a partir das barras do CSV. As condições de cada setup são avaliadas no ponto de decisão e mostram o que de fato se cumpre. Os casos foram construídos para ensino: contar vitórias e derrotas aqui não gera taxa de acerto nem expectativa.</div>
@@ -186,6 +364,52 @@ body.noscroll{overflow:hidden}main{padding-top:56px}.ctlbar{top:60px}}
 <div id="cases"></div>
 <h3>Resumo dos três casos</h3><div class="tw"><table id="tcases" style="min-width:900px"></table></div></section>
 
+<section id="confluencia"><p class="kick">Confluência</p><h2>VWAP com MACD, Bollinger e ATR</h2>
+<p class="sub">O VWAP diz onde está o preço médio pago no dia. Os outros três respondem a perguntas diferentes e só ajudam quando cada um tem uma função distinta, em vez de repetir a mesma informação de preço.</p>
+<div class="tw"><table style="min-width:900px"><thead><tr><th>Indicador</th><th>Papel ao lado do VWAP</th><th>Cuidado de redundância</th></tr></thead><tbody>
+<tr><td><b>VWAP</b></td><td>Viés do dia, alvo da reversão e referência de pullback</td><td>Acumula desde a abertura: reage cada vez menos</td></tr>
+<tr><td><b>MACD</b></td><td>Filtro de momento: no pullback, exigir MACD do lado da entrada e histograma avançando</td><td>Vem só do fechamento e tem atraso próprio; não usa volume</td></tr>
+<tr><td><b>Bollinger (20, 2)</b></td><td>Contexto de compressão (squeeze) antes do rompimento e de esticamento nos extremos</td><td>Suas bandas usam 20 barras; as do VWAP usam o dia inteiro e ponderam por volume. Estar fora das duas não é duas confirmações independentes</td></tr>
+<tr><td><b>ATR</b></td><td>Régua de risco: distância do stop, amplitude mínima no rompimento e tamanho da posição</td><td>Não tem direção</td></tr></tbody></table></div>
+<h3>Laboratório de confluência</h3>
+<p>O gatilho é o pullback ao VWAP (alta e baixa), como na seção de estratégias, com tolerância de meio σ para o toque. Ligue filtros e veja quais sinais sobrevivem e como ficam as saídas (alvo de 2R). Sinais filtrados aparecem como losangos amarelos.</p>
+<div class="tool"><div class="ctl"><label>Tipo de dia<select id="ct"><option value="tend">Tendência de alta</option><option value="tendb">Tendência de baixa</option><option value="lat">Lateral</option><option value="rev">Reversão no meio do dia</option><option value="rand">Passeio aleatório</option></select></label>
+<label>Custo por operação (pts): <span id="ccv">10</span><input id="cc" type="range" min="0" max="40" value="10"></label>
+<div style="display:grid;gap:6px;align-content:end"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="cfm" checked>Filtro MACD a favor</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="cfb">Filtro Bollinger sem squeeze</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="cfa">Stop em 1,5 × ATR</label></div>
+<div style="display:grid;gap:6px;align-content:end"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="cpb">Mostrar Bollinger</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="cpm">Painel MACD</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="cpa">Painel ATR</label></div></div>
+<button class="pb" id="cnew" type="button">Gerar outro dia</button><div class="fig" style="margin-top:14px"><div id="cch"></div></div><div class="stat" id="cst"></div></div>
+<div class="note"><b>Squeeze aqui:</b> BandWidth abaixo do percentil 20 das barras anteriores do dia, calculado a partir do candle 20 (quando existem 20 barras). Sem ele, o gatilho exige a mesma estrutura do pullback puro.</div>
+<h3>Quatro variantes em 60 dias simulados</h3>
+<p>Os mesmos 60 dias do experimento, com o mesmo gatilho e alvo de 2R. A diferença está só nos filtros e no stop.</p>
+<div class="tool"><div class="ctl"><label>Custo por operação (pts): <span id="cxv">10</span><input id="cx" type="range" min="0" max="40" value="10"></label></div><div class="tw"><table id="ctb" style="min-width:900px"></table></div></div>
+<div class="note r"><b>Como não se enganar:</b> os dias foram construídos por mim e a tendência tem deriva embutida. Se um filtro melhora o resultado, isso depende da estrutura que coloquei. O que o experimento mostra é o mecanismo: filtros cortam operações (e custos), mas também cortam bons sinais. Teste com os seus dados, fora da amostra.</div>
+<h3>Plano de risco com ATR (WIN)</h3>
+<div class="tool"><div class="ctl"><label>Capital (R$)<input id="rkc" type="number" value="20000"></label><label>Risco por operação (% do capital)<input id="rkp" type="number" step="0.1" value="1"></label><label>ATR (pontos)<input id="rka" type="number" value="60"></label><label>Stop = k × ATR<select id="rkk"><option value="1">1,0</option><option value="1.5" selected>1,5</option><option value="2">2,0</option></select></label><label>Corretagem + taxas (R$ por contrato)<input id="rkt" type="number" step="0.1" value="0.5"></label><label>Slippage (ticks)<input id="rks" type="number" value="1"></label></div><div class="stat" id="rko"></div></div>
+<h3>Checklist antes de operar</h3><ul class="chk" id="ckv"></ul>
+<h3>Confluência em um EA (MQL5)</h3>
+<pre class="pre" style="max-height:none">// Pullback ao VWAP com filtro de MACD e stop em ATR. Reaproveita SinalPullbackVWAP da seção anterior.
+int hMacd=INVALID_HANDLE, hAtr=INVALID_HANDLE;
+int OnInit()
+{
+   hMacd = iMACD(_Symbol, PERIOD_M5, 12, 26, 9, PRICE_CLOSE);
+   hAtr  = iATR (_Symbol, PERIOD_M5, 14);
+   return (hMacd==INVALID_HANDLE || hAtr==INVALID_HANDLE) ? INIT_FAILED : INIT_SUCCEEDED;
+}
+
+int SinalConfluencia(const MqlRates &amp;rt[], double vwap, int candlesNoDia, double &amp;stopPts)
+{
+   double macd[], sig[], atr[];
+   ArraySetAsSeries(macd,true); ArraySetAsSeries(sig,true); ArraySetAsSeries(atr,true);
+   // start_pos=1: índice 0 = último candle FECHADO, índice 1 = o anterior
+   if(CopyBuffer(hMacd,0,1,2,macd)&lt;2 || CopyBuffer(hMacd,1,1,2,sig)&lt;2 || CopyBuffer(hAtr,0,1,1,atr)&lt;1) return 0;
+   double h0=macd[0]-sig[0], h1=macd[1]-sig[1];          // histograma atual e anterior
+   int s = SinalPullbackVWAP(rt, vwap, atr[0], candlesNoDia);
+   if(s&gt;0 &amp;&amp; !(macd[0]&gt;0 &amp;&amp; h0&gt;h1)) return 0;          // momento a favor e crescente
+   if(s&lt;0 &amp;&amp; !(macd[0]&lt;0 &amp;&amp; h0&lt;h1)) return 0;
+   stopPts = 1.5*atr[0];                                // stop em pontos, arredonde ao tick (5)
+   return s;
+}</pre>
+<p class="cap" style="margin-top:8px">Trecho didático, <b>não compilado nem testado</b>. O ATR do MetaTrader usa média simples do True Range, e a conta desta página usa média de Wilder: os valores diferem um pouco. Valide no Strategy Tester.</p></section>
 <section id="calc"><p class="kick">Risco em reais</p><h2>Calculadora do WIN</h2>
 <p class="sub">Valor do ponto fixo em R$ 0,20 (contrato mini de Ibovespa; tick de 5 pontos = R$ 1). Margem não é perda máxima: a operação pode ter perdas maiores que o stop em gaps ou baixa liquidez.</p>
 <div class="tool"><div class="ctl"><label>Capital (R$)<input id="kc" type="number" value="10000" min="0" step="500"></label><label>Risco por operação (%)<input id="kp" type="number" value="0.5" min="0" step="0.1"></label><label>Stop (pontos)<input id="ks" type="number" value="65" min="5" step="5"></label><label>Taxas ida e volta por contrato (R$)<input id="kt" type="number" value="0.5" min="0" step="0.1"></label><label>Slippage total (ticks)<input id="kl" type="number" value="2" min="0" step="1"></label><label>Alvo em R<input id="kr" type="number" value="2" min="0.5" step="0.5"></label></div>
@@ -216,6 +440,13 @@ body.noscroll{overflow:hidden}main{padding-top:56px}.ctlbar{top:60px}}
 <div class="card"><h4>O que não bateu</h4><ul><li>Os valores impressos no HTML antigo dos três casos (entrada, ATR, stop e resultado) não coincidem com as barras do CSV correspondente. Esta página usa o CSV como fonte da verdade.</li><li>O ATR dos CSVs é o de Wilder. O ATR nativo do MetaTrader é diferente.</li></ul></div></div>
 <div class="tw"><table><thead><tr><th>Caso</th><th>HTML antigo: entrada · ATR · stop · resultado</th><th>Calculado do CSV nesta página</th></tr></thead><tbody id="aud"></tbody></table></div></section>
 
+<section id="quiz"><p class="kick">Fixação</p><h2>Quiz e glossário</h2><div id="qz"></div><div class="stat"><div><b id="qs">0/8</b>acertos</div></div>
+<h3>Glossário rápido</h3>
+<details><summary>Preço típico</summary><div>Média de máxima, mínima e fechamento do candle, usada no lugar de cada negócio.</div></details>
+<details><summary>VWAP ancorada (AVWAP)</summary><div>VWAP que começa em uma barra escolhida em vez de reiniciar na abertura.</div></details>
+<details><summary>TWAP</summary><div>Preço médio ponderado pelo tempo: dá o mesmo peso a cada intervalo, sem considerar volume.</div></details>
+<details><summary>Preço de chegada (arrival price)</summary><div>Preço no momento em que a ordem é decidida. Benchmark alternativo ao VWAP em análise de custo de execução.</div></details>
+<details><summary>Implementation shortfall</summary><div>Diferença entre o preço de chegada e o preço médio efetivamente executado, incluindo custos.</div></details></section>
 <section id="refs"><p class="kick">Fontes</p><h2>Fontes e limites</h2>
 <div class="g2"><div class="card"><h4>Fontes consultadas nos materiais originais</h4><ul>
 <li><a href="https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/macd">Fidelity: MACD</a></li>
@@ -225,7 +456,20 @@ body.noscroll{overflow:hidden}main{padding-top:56px}.ctlbar{top:60px}}
 <li><a href="https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/atr">Fidelity: ATR</a></li>
 <li><a href="https://b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/futuro-mini-de-ibovespa.htm">B3: Futuro Mini de Ibovespa</a></li></ul></div>
 <div class="card"><h4>Fontes adicionais desta versão</h4><ul><li><a href="https://www.mql5.com/en/docs/indicators/iatr">MQL5: iATR (documentação)</a></li><li><a href="https://mql5.com/en/forum/302705">Fórum MQL5: o ATR do MetaTrader usa média simples</a></li></ul><p style="margin-top:12px"><b>Limites:</b> revisão educacional de fontes selecionadas, não revisão sistemática. Não foram validados regras tributárias, especificações atuais de contratos, horários da B3 nem eficácia estatística intradiária.</p></div></div>
-<footer>Material educacional, sem recomendação de compra ou venda. Todos os preços são sintéticos. Day trade com derivativos alavancados envolve risco elevado, e perdas podem superar o stop e a margem depositada. Confira contrato, horários e custos na B3 e na sua corretora.</footer></section>
+<h3>Fontes do estudo VWAP</h3><div class="g2"><div class="card"><h4>Fontes consultadas</h4><ul>
+<li><a href="https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/volume-weighted-average-price-vwap">StockCharts: VWAP</a> e <a href="https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/anchored-vwap">VWAP ancorada</a></li>
+<li><a href="https://www.babypips.com/learn/forex/how-to-use-volume-weighted-average-price-vwap">BabyPips: como usar o VWAP</a></li>
+<li><a href="https://www.tradingview.com/support/solutions/43000502018">TradingView: VWAP</a></li>
+<li><a href="https://investing.com/academy/analysis/vwap-formula">Investing.com: fórmula do VWAP</a></li>
+<li><a href="https://www.bloomberg.com/professional/insights/trading/vwap-can-misleading">Bloomberg: “VWAP can be misleading”</a></li>
+<li><a href="https://arxiv.org/pdf/1904.01566">arXiv 1904.01566: custos e algoritmos de execução</a></li>
+<li><a href="https://www.metatrader5.com/pt/terminal/help/indicators/volume_indicators">Ajuda do MetaTrader 5: indicadores de volume</a></li>
+<li><a href="https://www.mql5.com/en/blogs/post/774938">MQL5: o que é volume de ticks no MT5</a></li>
+<li><a href="https://mql5.com/en/forum/441073">Fórum MQL5: desvio padrão ponderado nas bandas</a></li>
+<li><a href="https://www.serasa.com.br/blog/o-que-e-vwap/">Serasa: o que é VWAP</a> · <a href="https://www.awaketrader.com/pt/educacao/vwap-mini-indice-2026-estrategia-institucional">Awake Trader: VWAP no WIN</a></li>
+<li><a href="https://www.quantconnect.com/forum/discussion/16706">QuantConnect: discussão sobre o “Holy Grail”</a></li></ul></div>
+<div class="card"><h4>Método e limites</h4><ul><li>Conteúdo reescrito com palavras próprias, sem reproduzir textos das fontes.</li><li>Os gráficos e o experimento usam dados sintéticos gerados na página; o VWAP e as bandas são calculados de verdade.</li><li>Não li integralmente os artigos acadêmicos citados: baseei-me nos resumos e trechos acessíveis.</li><li>Não encontrei estudos independentes sobre VWAP no WIN ou no WDO. As afirmações sobre B3 vêm de material de divulgação e documentação de plataformas.</li></ul></div></div>
+<footer>Material educacional, sem recomendação de compra ou venda. Todos os preços e volumes são sintéticos, e os trechos de MQL5 não foram compilados. Day trade com derivativos alavancados envolve risco elevado, e perdas podem superar o stop e a margem depositada. Confira contrato, horários e custos na B3 e na sua corretora.</footer></section>
 <aside class="cta-top"><div><b>Quer dominar este conteúdo na prática?</b><span>Aprenda renda variável do zero à automação: ações, opções, ETF, BDR, FII e mini contratos de índice e dólar.</span></div><a class="cta-btn" href="educacao-renda-variavel.html" target="_blank">Conheça o roteiro de aprendizado <i>→</i></a></aside>
 <h3>Material educacional, sem recomendação de compra ou venda. Todos os valores de exemplo são hipotéticos. Day trade com derivativos envolve risco elevado de perda, inclusive acima do capital alocado. Confira as especificações do contrato, horários e margens vigentes na B3 e na sua corretora antes de operar.</h3>
 
@@ -241,7 +485,7 @@ function IND(B,P){P=Object.assign({bb:20,k:2,f:12,s:26,g:9,atr:14},P||{});
  const C=B.map(b=>b.c),H=B.map(b=>b.h),L=B.map(b=>b.l),O=B.map(b=>b.o);
  const m=sma(C,P.bb),sd=C.map((_,i)=>i<P.bb-1?null:Math.sqrt(C.slice(i-P.bb+1,i+1).reduce((x,y)=>x+(y-m[i])**2,0)/P.bb));
  const up=m.map((v,i)=>v==null?null:v+P.k*sd[i]),lo=m.map((v,i)=>v==null?null:v-P.k*sd[i]),bw=m.map((v,i)=>v==null?null:(up[i]-lo[i])/v*100);
- const e26=ema(C,P.s),mc=ema(C,P.f).map((v,i)=>v-e26[i]),sg=ema(mc,P.g),hs=mc.map((v,i)=>v-sg[i]);
+ const e26=ema(C,P.s),mc=ema(C,P.f).map((v,i)=>v-e26[i]),sg=P.t=="sma"?sma(mc,P.g).map((v,i)=>v==null?mc[i]:v):ema(mc,P.g),hs=mc.map((v,i)=>v-sg[i]);
  const tr=C.map((_,i)=>i?Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(C[i-1]-L[i])):H[i]-L[i]);
  return{O,H,L,C,m,sd,up,lo,bw,mc,sg,hs,tr,atr:ema(tr,P.atr,1/P.atr),atrS:sma(tr,P.atr),e9:ema(C,9),n:C.length}}
 function sim(D,dec,lado,dist,R){const en=D.O[dec+1],st=en-lado*dist,tg=en+lado*R*dist;
@@ -251,17 +495,24 @@ function sim(D,dec,lado,dist,R){const en=D.O[dec+1],st=en-lado*dist,tg=en+lado*R
 const TICK=5,PT=0.2;
 const ceilTick=x=>Math.ceil(x/TICK-1e-9)*TICK;
 
+const cut=(D,k)=>{const r={};for(const q in D)r[q]=Array.isArray(D[q])?D[q].slice(k):D[q];r.n=D.n-k;return r};
 /* ---------- gráfico multipainel ---------- */
 function chart(D,o){const a=o.a,b=o.b,n=b-a+1,x0=66,pw=924,st=pw/n,X=i=>x0+(i-a+.5)*st,hide=o.hide==null?b:Math.min(o.hide,b);
  const pan=o.panels||[];const vis=(arr,i)=>i<=hide?arr[i]:null;
- let vals=[];for(let i=a;i<=b;i++){vals.push(D.H[i],D.L[i]);if(o.bb&&D.up[i]!=null)vals.push(D.up[i],D.lo[i])}(o.lv||[]).forEach(l=>vals.push(l.v));
+ let vals=[];for(let i=a;i<=b;i++){vals.push(D.H[i],D.L[i]);if(o.bb&&D.up[i]!=null)vals.push(D.up[i],D.lo[i])}(o.lv||[]).forEach(l=>vals.push(l.v));(o.ov||[]).forEach(q=>{for(let i=a;i<=b;i++)if(q.a[i]!=null)vals.push(q.a[i])});(o.fl||[]).forEach(q=>{for(let i=a;i<=b;i++){if(q.u[i]!=null)vals.push(q.u[i]);if(q.l[i]!=null)vals.push(q.l[i])}});
  const mn=Math.min(...vals),mx=Math.max(...vals),Y=v=>66+(mx-v)/(mx-mn)*214;let g="",top=340;
  for(let k=0;k<=3;k++){const v=mn+(mx-mn)*k/3;g+=`<line x1="${x0}" x2="994" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEE9FB"/><text x="${x0-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="#4B4A6B">${fmt(v,o.dec||0)}</text>`}
- const P=(arr,f)=>{let d="",s=0;for(let i=a;i<=hide;i++){if(arr[i]==null)continue;d+=(s?"L":"M")+X(i).toFixed(1)+" "+f(arr[i]).toFixed(1)+" ";s=1}return d};
+ const P=(arr,f)=>{let d="",s=0;for(let i=a;i<=hide;i++){if(arr[i]==null){s=0;continue}d+=(s?"L":"M")+X(i).toFixed(1)+" "+f(arr[i]).toFixed(1)+" ";s=1}return d};
  if(o.bb){let u="",l="";for(let i=a;i<=hide;i++)if(D.up[i]!=null){u+=(u?"L":"M")+X(i).toFixed(1)+" "+Y(D.up[i]).toFixed(1);l=`L${X(i).toFixed(1)} ${Y(D.lo[i]).toFixed(1)}`+l}
   g+=`<path d="${u}${l}Z" fill="#1565E0" opacity=".08"/><path d="${P(D.up,Y)}" fill="none" stroke="#1565E0" stroke-width="1.4"/><path d="${P(D.lo,Y)}" fill="none" stroke="#1565E0" stroke-width="1.4"/><path d="${P(D.m,Y)}" fill="none" stroke="#1565E0" stroke-width="1.3" stroke-dasharray="5 4"/>`}
  for(let i=a;i<=hide;i++){const u=D.C[i]>=D.O[i],c=u?"#00A88F":"#E5342A";g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${Y(D.H[i])}" y2="${Y(D.L[i])}" stroke="${c}" stroke-width="1.2"/><rect x="${X(i)-st*.3}" y="${Y(Math.max(D.O[i],D.C[i]))}" width="${st*.6}" height="${Math.max(1.4,Math.abs(Y(D.O[i])-Y(D.C[i])))}" fill="${c}"/>`}
  if(o.e9)g+=`<path d="${P(D.e9,Y)}" fill="none" stroke="#FF9A1F" stroke-width="2.2"/>`;
+ (o.fl||[]).forEach(q=>{let seg=[];const flush=()=>{if(seg.length>1){const up=seg.map((i,k)=>(k?"L":"M")+X(i).toFixed(1)+" "+Y(q.u[i]).toFixed(1)).join(""),dn=[...seg].reverse().map(i=>"L"+X(i).toFixed(1)+" "+Y(q.l[i]).toFixed(1)).join("");g+=`<path d="${up}${dn}Z" fill="${q.c}" opacity="${q.op||.08}"/>`}seg=[]};for(let i=a;i<=hide;i++){if(q.u[i]==null||q.l[i]==null)flush();else seg.push(i)}flush()});
+ (o.ov||[]).forEach(q=>{g+=`<path d="${P(q.a,Y)}" fill="none" stroke="${q.c}" stroke-width="${q.w||2.4}" ${q.d?`stroke-dasharray="${q.d}"`:""}/>`});
+ (o.sep||[]).forEach(z=>{if(z.i>a&&z.i<=b)g+=`<line x1="${X(z.i)-st/2}" x2="${X(z.i)-st/2}" y1="16" y2="${top-28}" stroke="#5B21FF" stroke-width="1.4" stroke-dasharray="3 5"/><text x="${X(z.i)-st/2+5}" y="28" font-size="12.5" font-weight="700" fill="#5B21FF">${z.l}</text>`});
+ (o.zn||[]).forEach(z=>{g+=`<rect x="${X(z.a)-st/2}" y="16" width="${(z.b-z.a+1)*st}" height="${top-28}" fill="${z.c}" opacity=".09"/>`});
+ (o.ln||[]).filter(l=>l.p=="p").forEach(l=>{g+=`<line x1="${X(l.a[0])}" y1="${Y(l.a[1])}" x2="${X(l.b[0])}" y2="${Y(l.b[1])}" stroke="${l.c||"#FF2D8F"}" stroke-width="2.6" stroke-dasharray="7 5"/>`});
+ if(o.strip)o.strip.forEach((c,i)=>{if(i>=a&&i<=b)g+=`<rect x="${X(i)-st/2}" y="${top-26}" width="${st}" height="11" fill="${c}"/>`});
  (o.lv||[]).forEach(l=>{const xs=X(l.from==null?a:l.from);g+=`<line x1="${xs}" x2="994" y1="${Y(l.v)}" y2="${Y(l.v)}" stroke="${l.c}" stroke-width="1.8" ${l.dash?'stroke-dasharray="7 5"':""}/><text x="990" y="${Y(l.v)+(l.p=="d"?15:-5)}" text-anchor="end" font-size="12.5" font-weight="700" fill="${l.c}">${l.l} ${fmt(l.v,o.dec||0)}</text>`});
  if(o.dc!=null)g+=`<line x1="${X(o.dc)}" x2="${X(o.dc)}" y1="16" y2="${top-12}" stroke="#5B21FF" stroke-width="1.4" stroke-dasharray="4 4"/><text x="${X(o.dc)+5}" y="28" font-size="12.5" font-weight="700" fill="#5B21FF">decisão</text>`;
  for(let i=a;i<=b;i++)if((i-a)%10==0)g+=`<line x1="${X(i)-st/2}" x2="${X(i)-st/2}" y1="16" y2="${top-12}" stroke="#F3F0FC"/>`;
@@ -269,13 +520,17 @@ function chart(D,o){const a=o.a,b=o.b,n=b-a+1,x0=66,pw=924,st=pw/n,X=i=>x0+(i-a+
  (o.mk||[]).forEach((m,q)=>{const i=m.i,tp=m.t=="sell"||m.top,sk=o.mk.slice(0,q).filter(z=>Math.abs(z.i-i)<=2&&((z.t=="sell"||!!z.top)==tp)).length*26,y=tp?Y(D.H[i])-24-sk:Y(D.L[i])+24+sk,x=X(i);if(i>hide)return;
   g+=`<line x1="${x}" x2="${x}" y1="${tp?Y(D.H[i])-3:Y(D.L[i])+3}" y2="${y}" stroke="${col[m.t]}" stroke-width="1.5"/>`;
   g+=m.t=="avoid"?`<rect x="${x-10}" y="${y-10}" width="20" height="20" fill="${col.avoid}" transform="rotate(45 ${x} ${y})"/>`:m.t=="info"?`<rect x="${x-11}" y="${y-11}" width="22" height="22" rx="3" fill="${col.info}"/>`:`<circle cx="${x}" cy="${y}" r="12" fill="${col[m.t]}"/>`;
-  g+=`<text x="${x}" y="${y+5}" font-size="14" font-weight="700" text-anchor="middle" fill="${m.t=="avoid"?"#0B0A2A":"#fff"}">${q+1}</text>`});
+  g+=`<text x="${x}" y="${y+5}" font-size="14" font-weight="700" text-anchor="middle" fill="${m.t=="avoid"?"#0B0A2A":"#fff"}">${m.n||q+1}</text>`});
  pan.forEach((p,k)=>{const t=top+k*156,h=110;let s="";const rg=[];for(let i=a;i<=b;i++)rg.push(i);
   if(p=="macd"){const all=[];for(let i=a;i<=b;i++)all.push(D.mc[i],D.sg[i],D.hs[i]);const lo=Math.min(...all),hi=Math.max(...all),YM=v=>t+(hi-v)/(hi-lo)*h;
    s+=`<text x="${x0}" y="${t-8}" font-size="12.5" font-weight="700" fill="#4B4A6B">MACD (${o.lm||"12, 26, 9"})</text><line x1="${x0}" x2="994" y1="${YM(0)}" y2="${YM(0)}" stroke="#B9B0E8"/><text x="${x0-6}" y="${YM(0)+4}" font-size="12" text-anchor="end" fill="#4B4A6B">0</text>`;
    for(let i=a;i<=hide;i++){const v=D.hs[i],pv=i>a?D.hs[i-1]:v,c=v>=0?(v>=pv?"#00A88F":"#7FD9CD"):(v<=pv?"#E5342A":"#F5A29B");s+=`<rect x="${X(i)-st*.32}" y="${Math.min(YM(0),YM(v))}" width="${st*.64}" height="${Math.max(.6,Math.abs(YM(v)-YM(0)))}" fill="${c}"/>`}
    s+=`<path d="${P(D.mc,YM)}" fill="none" stroke="#00A88F" stroke-width="2"/><path d="${P(D.sg,YM)}" fill="none" stroke="#E5342A" stroke-width="2"/>`;
+   (o.ln||[]).filter(l=>l.p=="m").forEach(l=>{s+=`<line x1="${X(l.a[0])}" y1="${YM(l.a[1])}" x2="${X(l.b[0])}" y2="${YM(l.b[1])}" stroke="${l.c||"#FF2D8F"}" stroke-width="2.6" stroke-dasharray="7 5"/>`});
    (o.xm||[]).forEach(e=>{if(e.i<a||e.i>hide)return;const x=X(e.i),y=YM(D.mc[e.i]);s+=e.t=="zu"||e.t=="zd"?`<circle cx="${x}" cy="${y}" r="5.5" fill="#fff" stroke="#0B0A2A" stroke-width="2"/>`:`<path d="${e.t=="up"?`M${x} ${y-3}l-6 -11h12z`:`M${x} ${y+3}l-6 11h12z`}" fill="${e.t=="up"?"#00A88F":"#E5342A"}"/>`})}
+  if(p=="vol"){const A=[];for(let i=a;i<=b;i++)A.push(D.V[i]);const hi=Math.max(...A)*1.1,YV=v=>t+(hi-v)/hi*h;
+   s+=`<text x="${x0}" y="${t-8}" font-size="12.5" font-weight="700" fill="#4B4A6B">Volume por candle</text>`;for(let k2=0;k2<=2;k2++){const v=hi*k2/2;s+=`<line x1="${x0}" x2="994" y1="${YV(v)}" y2="${YV(v)}" stroke="#EEE9FB"/><text x="${x0-6}" y="${YV(v)+4}" font-size="12" text-anchor="end" fill="#4B4A6B">${fmt(v)}</text>`}
+   for(let i=a;i<=hide;i++)s+=`<rect x="${X(i)-st*.34}" y="${YV(D.V[i])}" width="${st*.68}" height="${Math.max(.5,t+h-YV(D.V[i]))}" fill="${D.C[i]>=D.O[i]?"#00A88F":"#E5342A"}" opacity=".6"/>`}
   if(p=="atr"){const A=[];for(let i=a;i<=b;i++){A.push(D.atr[i]);if(o.atrB)A.push(D.atrS[i]||D.atr[i])}const lo=0,hi=Math.max(...A)*1.12,YA=v=>t+(hi-v)/(hi-lo)*h;
    s+=`<text x="${x0}" y="${t-8}" font-size="12.5" font-weight="700" fill="#4B4A6B">ATR (14) em pontos${o.atrB?" · Wilder (laranja) × média simples (violeta)":""}</text>`;for(let k2=0;k2<=2;k2++){const v=hi*k2/2;s+=`<line x1="${x0}" x2="994" y1="${YA(v)}" y2="${YA(v)}" stroke="#EEE9FB"/><text x="${x0-6}" y="${YA(v)+4}" font-size="12" text-anchor="end" fill="#4B4A6B">${fmt(v)}</text>`}
    s+=`<path d="${P(D.atr,YA)}" fill="none" stroke="#FF9A1F" stroke-width="2.4"/>`;if(o.atrB)s+=`<path d="${P(D.atrS,YA)}" fill="none" stroke="#5B21FF" stroke-width="2" stroke-dasharray="6 4"/>`}
@@ -283,7 +538,7 @@ function chart(D,o){const a=o.a,b=o.b,n=b-a+1,x0=66,pw=924,st=pw/n,X=i=>x0+(i-a+
    s+=`<text x="${x0}" y="${t-8}" font-size="12.5" font-weight="700" fill="#4B4A6B">BandWidth (%)${o.bwp!=null?" · linha tracejada: percentil 20 das barras anteriores":""}</text>`;for(let k2=0;k2<=2;k2++){const v=hi*k2/2;s+=`<line x1="${x0}" x2="994" y1="${YB(v)}" y2="${YB(v)}" stroke="#EEE9FB"/><text x="${x0-6}" y="${YB(v)+4}" font-size="12" text-anchor="end" fill="#4B4A6B">${fmt(v,2)}</text>`}
    s+=`<path d="${P(D.bw,YB)}" fill="none" stroke="#FF2D8F" stroke-width="2.4"/>`;if(o.bwp!=null)s+=`<line x1="${x0}" x2="994" y1="${YB(o.bwp)}" y2="${YB(o.bwp)}" stroke="#5B21FF" stroke-width="1.6" stroke-dasharray="6 4"/>`}
   g+=s});
- const H2=top+pan.length*156+10;for(let i=a;i<=b;i++)if((i-a)%10==0)g+=`<text x="${X(i)-st/2+3}" y="${H2}" font-size="12" fill="#4B4A6B">${i}</text>`;
+ const H2=top+pan.length*156+10;for(let i=a;i<=b;i++)if((i-a)%10==0)g+=`<text x="${X(i)-st/2+3}" y="${H2}" font-size="12" fill="#4B4A6B">${o.xl?o.xl(i):i}</text>`;
  return`<svg viewBox="0 0 1000 ${H2+10}" role="img" aria-label="${o.al||"Gráfico"}">${g}</svg>`}
 const LBL={buy:"Compra",sell:"Venda",avoid:"Evitar",info:"Observação"};
 const legend=mk=>`<ol class="mkl" style="list-style:none;margin:12px 0 0;padding:0">${mk.map((m,n)=>`<li style="display:grid;grid-template-columns:36px 1fr;padding:8px 0;border-top:1px solid #DAD3F5;font-size:16px"><b style="color:${{buy:"#00A88F",sell:"#E5342A",avoid:"#C27700",info:"#1565E0"}[m.t]}">${n+1}</b><span><b>${LBL[m.t]} · barra ${m.i}.</b> ${m.x}</span></li>`).join("")}</ol>`;
@@ -348,6 +603,206 @@ function calc(){const r=calcWIN({cap:+$("kc").value,pct:+$("kp").value,stop:+$("
 ["kc","kp","ks","kt","kl","kr"].forEach(i=>$(i).addEventListener("input",calc));$("kuse").onclick=()=>{$("ks").value=ATRD;calc()};calc();
 checklist("ck",["Contrato, série e especificações conferidos.","Janela operacional, eventos previstos e limite diário definidos antes da sessão.","Parâmetros de MACD, Bandas e ATR fixados, e tipo de ATR (Wilder ou média simples) conferido na plataforma.","Níveis de preço marcados sem usar barras futuras.","Regime classificado: compressão, expansão, faixa ou tendência.","Candle de sinal encerrado.","Stop por ATR (ao tick), alvo e quantidade calculados em reais.","Custos e liquidez compatíveis com a hipótese.","Depois: captura, preço planejado contra o executado, resultado em R e desvios das regras."]);
 
+
+(function(){
+/* ===================== VWAP ===================== */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const NB=54,SG=38,UV=t=>1+1.6*Math.exp(-t/5)+1.3*Math.exp(-(NB-1-t)/7),R5=x=>Math.round(x/5)*5;
+const hhmm=i=>{const m=540+10*(i%NB);return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+function day(type,seed,p0,dir){const r=rng(seed),O=[],H=[],L=[],C=[],V=[];let x=p0;
+ for(let t=0;t<NB;t++){let d=0;
+  if(type=="tend")d=dir*19*(.5+.9*Math.max(0,Math.sin(t/3.2+seed)));
+  else if(type=="lat")d=.22*(p0-x);
+  else if(type=="rev")d=t<22?dir*16:-dir*19;
+  const o=x;x=x+d+SG*gauss(r);const w1=Math.abs(gauss(r))*SG*.45,w2=Math.abs(gauss(r))*SG*.45;
+  O.push(R5(o));C.push(R5(x));H.push(R5(Math.max(o,x)+w1));L.push(R5(Math.min(o,x)-w2));
+  V.push(Math.round(1500*UV(t)*(.7+.6*r())*(1+.5*Math.abs(x-o)/SG)))}
+ return{O,H,L,C,V,n:NB}}
+function VW(D,s,e){const v=[],sd=[];let a=0,b=0,c=0;for(let i=s;i<=e;i++){const tp=(D.H[i]+D.L[i]+D.C[i])/3;a+=tp*D.V[i];b+=D.V[i];c+=tp*tp*D.V[i];const w=a/b;v[i]=w;sd[i]=Math.sqrt(Math.max(0,c/b-w*w))}return{v,sd}}
+const bands=(W,k)=>({u:W.v.map((x,i)=>x+k*W.sd[i]),l:W.v.map((x,i)=>x-k*W.sd[i])});
+const f2=v=>fmt(v,2),f1=v=>fmt(v,1);
+const OR="#FF9A1F",VI="#5B21FF",PK="#FF2D8F";
+function dayChart(D,o){const W=VW(D,0,D.n-1),b1=bands(W,1),b2=bands(W,2);
+ return chart(D,Object.assign({a:0,b:D.n-1,panels:["vol"],xl:hhmm,ov:[{a:W.v,c:OR,w:3}],fl:[{u:b2.u,l:b2.l,c:VI,op:.05},{u:b1.u,l:b1.l,c:VI,op:.08}],al:"VWAP do dia"},o||{})) }
+
+/* ---- calculadora ---- */
+$("vcl").value="128060;127980;128040;3100\n128100;128020;128090;2400\n128130;128060;128070;1800\n128120;128040;128110;1500\n128190;128100;128180;2200\n128230;128150;128160;1700\n128170;128090;128100;1200\n128140;128070;128130;1100\n128200;128120;128190;1600\n128260;128180;128250;2600\n128300;128230;128240;2100\n128280;128200;128270;1900";
+function calc(){const rows=$("vcl").value.split(/\n/).map(l=>l.split(/[;\s]+/).map(x=>parseFloat(x.replace(",","."))).filter(x=>!isNaN(x))).filter(r=>r.length>=4);
+ if(rows.length<2){$("vcs").innerHTML="<div>Informe ao menos 2 linhas com 4 números cada.</div>";return}
+ const op=+$("vop").value,D={O:[],H:[],L:[],C:[],V:[],n:rows.length};rows.forEach((r,i)=>{D.H.push(r[0]);D.L.push(r[1]);D.C.push(r[2]);D.V.push(r[3]);D.O.push(i?rows[i-1][2]:op)});
+ const W=VW(D,0,D.n-1);let sp=0,sv=0,sa=0,tb="";const avg=[];
+ rows.forEach((r,i)=>{const tp=(r[0]+r[1]+r[2])/3,pv=tp*r[3];sp+=pv;sv+=r[3];sa+=tp;avg[i]=sa/(i+1);tb+=`<tr><td>${i+1}</td><td>${fmt(r[0])}</td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td><td>${fmt(r[3])}</td><td>${f2(tp)}</td><td>${fmt(pv)}</td><td>${fmt(sp)}</td><td>${fmt(sv)}</td><td><b>${f2(sp/sv)}</b></td><td>${f2(sa/(i+1))}</td></tr>`});
+ $("vct").innerHTML="<thead><tr><th>#</th><th>Máx</th><th>Mín</th><th>Fech</th><th>Vol</th><th>TP</th><th>TP × V</th><th>Σ(TP × V)</th><th>ΣV</th><th>VWAP</th><th>Média simples TP</th></tr></thead><tbody>"+tb+"</tbody>";
+ const last=D.n-1;$("vcs").innerHTML=`<div><b>${f2(W.v[last])}</b>VWAP no último candle</div><div><b>${f2(avg[last])}</b>média simples dos TP</div><div><b>${f2(W.v[last]-avg[last])}</b>diferença causada pelo volume</div><div><b>${f2(D.C[last]-W.v[last])}</b>fechamento menos VWAP</div>`;
+ $("vch").innerHTML=chart(D,{a:0,b:last,panels:["vol"],ov:[{a:W.v,c:OR,w:3},{a:avg,c:VI,w:2,d:"6 4"}],al:"Calculadora de VWAP"})+`<div class="lg"><span><i style="background:${OR}"></i>VWAP</span><span><i style="background:${VI}"></i>média simples dos preços típicos</span></div>`}
+$("vcb").onclick=calc;calc();
+
+/* ---- laboratório ---- */
+let LS=21;
+function lab(){const t=$("lt").value,D=day(t=="tendb"?"tend":t,LS,128000,t=="tendb"?-1:1),W=VW(D,0,D.n-1),ov=[{a:W.v,c:OR,w:3}],fl=[];
+ if($("lb2").checked){const b=bands(W,2);fl.push({u:b.u,l:b.l,c:VI,op:.05})}if($("lb1").checked){const b=bands(W,1);fl.push({u:b.u,l:b.l,c:VI,op:.09})}
+ if($("le9").checked)ov.push({a:ema(D.C,9),c:"#1565E0",w:2});if($("lm").checked)ov.push({a:sma(D.C,20),c:"#00A88F",w:2,d:"6 4"});
+ const an=$("la").value===""?null:Math.max(0,Math.min(NB-1,Math.round(+$("la").value)));if(an!=null)ov.push({a:VW(D,an,D.n-1).v,c:PK,w:2.4,d:"7 5"});
+ $("lch").innerHTML=chart(D,{a:0,b:D.n-1,panels:["vol"],xl:hhmm,ov,fl,al:"Laboratório de VWAP"});
+ let up=0,cr=0;for(let i=1;i<D.n;i++){if(D.C[i]>W.v[i])up++;if((D.C[i]>W.v[i])!=(D.C[i-1]>W.v[i-1]))cr++}const l=D.n-1,z=W.sd[l]>0?(D.C[l]-W.v[l])/W.sd[l]:0;
+ $("lst").innerHTML=`<div><b>${f1(W.v[l])}</b>VWAP no fim do dia</div><div><b>${f1(z)} σ</b>distância do último fechamento</div><div><b>${Math.round(up/D.n*100)}%</b>dos candles acima do VWAP</div><div><b>${cr}</b>cruzamentos do VWAP</div>`}
+["lt","la","lb1","lb2","le9","lm"].forEach(i=>$(i).addEventListener("input",lab));$("lnew").onclick=()=>{LS+=7;lab()};lab();
+
+/* ---- cenários ---- */
+const firstN=(a,b,fn,k)=>{const r=[];for(let i=a;i<=b&&r.length<k;i++)if(fn(i)&&(!r.length||i-r[r.length-1]>5))r.push(i);return r};
+(function(){
+ let D=day("tend",32,128000,1),W=VW(D,0,D.n-1),b2=bands(W,2),mk=[];
+ firstN(8,NB-1,i=>D.C[i-1]>W.v[i-1]&&D.C[i-2]>W.v[i-2]&&D.L[i]<=W.v[i]&&D.C[i]>D.O[i]&&D.C[i]>W.v[i],2).forEach(i=>mk.push({t:"buy",i,x:`Teste do VWAP em tendência: a mínima toca o VWAP e o candle fecha de alta acima dele, depois de dois fechamentos acima. Stop do outro lado do VWAP.`}));
+ mk.push({t:"avoid",top:1,i:3,x:"Primeiros candles: o VWAP tem poucos dados e acompanha o preço. Cruzamentos aqui não significam nada."});
+ const ex=firstN(18,NB-1,i=>D.C[i]>W.v[i]+2*W.sd[i],1);if(ex.length)mk.push({t:"avoid",top:1,i:ex[0],x:"Fechamento acima de +2σ em dia de tendência: vender aqui é apostar contra o dia. Em tendência, o preço pode andar na banda."});
+ $("f-tend").innerHTML=dayChart(D,{mk})+legend(mk);
+ D=day("lat",5,128000,1);W=VW(D,0,D.n-1);mk=[];
+ const sb=firstN(8,NB-1,i=>(D.C[i-1]<W.v[i-1]-W.sd[i-1]&&D.C[i]>=W.v[i]-W.sd[i])||(D.C[i-1]>W.v[i-1]+W.sd[i-1]&&D.C[i]<=W.v[i]+W.sd[i]),3);
+ sb.forEach(i=>{const buy=D.C[i-1]<W.v[i-1];mk.push({t:buy?"buy":"sell",top:!buy,i,x:buy?"Fechamento volta para dentro da banda inferior de 1σ: reversão à média, com alvo no VWAP. Só faz sentido em dia lateral.":"Fechamento volta para dentro da banda superior de 1σ: reversão à média, com alvo no VWAP."})});
+ const cx=firstN(10,NB-1,i=>(D.C[i]>W.v[i])!=(D.C[i-1]>W.v[i-1]),1);if(cx.length)mk.push({t:"avoid",i:cx[0],x:"Cruzamento do VWAP em dia lateral: o preço atravessa o VWAP várias vezes e cada cruzamento é ruído."});
+ $("f-lat").innerHTML=dayChart(D,{mk})+legend(mk);
+ D=day("rev",8,128000,1);W=VW(D,0,D.n-1);mk=[];
+ const loss=firstN(12,NB-1,i=>D.C[i]<W.v[i]&&D.C[i-1]>=W.v[i-1]&&D.C[i-2]>W.v[i-2],1);
+ if(loss.length){mk.push({t:"info",top:1,i:loss[0],x:"Primeiro fechamento abaixo do VWAP depois de várias barras acima: enfraquecimento, e não confirmação de queda."});
+  const rt=firstN(loss[0]+1,NB-1,i=>D.H[i]>=W.v[i]&&D.C[i]<W.v[i]&&D.C[i]<D.O[i],1);if(rt.length)mk.push({t:"sell",top:1,i:rt[0],x:"Reteste do VWAP por baixo com rejeição: o VWAP passa de suporte a resistência. Stop acima do VWAP."});
+  const lb=firstN(loss[0]+2,NB-1,i=>D.C[i]<W.v[i]-2*W.sd[i],1);if(lb.length)mk.push({t:"avoid",i:lb[0],x:"Fechamento abaixo de −2σ em dia que já perdeu o VWAP: comprar o fundo é contra a tendência do dia."})}
+ $("f-rev").innerHTML=dayChart(D,{mk})+legend(mk);
+ /* três dias */
+ const d1=day("tend",11,128000,1),d2=day("tend",12,d1.C[NB-1]+300,-1),d3=day("lat",13,d2.C[NB-1],1),M={O:[...d1.O,...d2.O,...d3.O],H:[...d1.H,...d2.H,...d3.H],L:[...d1.L,...d2.L,...d3.L],C:[...d1.C,...d2.C,...d3.C],V:[...d1.V,...d2.V,...d3.V],n:3*NB};
+ M.O[NB]=d1.C[NB-1]+300;
+ const svs=[0,NB,2*NB].map(s=>{const a=[],w=VW(M,s,s+NB-1);w.v.forEach((v,i)=>a[i]=v);return a});
+ let a1=0;for(let i=0;i<NB;i++)if(M.L[i]<M.L[a1])a1=i;const A1=VW(M,a1,M.n-1),A2=VW(M,NB,M.n-1);
+ const mk2=[{t:"info",i:a1,x:"Âncora 1: o fundo do primeiro dia. A VWAP ancorada acumula o preço médio pago desde esse ponto."},{t:"info",top:1,i:NB,x:"Âncora 2: o gap de abertura do segundo dia. Mostra o preço médio pago desde o gap."}];
+ $("f-multi").innerHTML=chart(M,{a:0,b:M.n-1,panels:["vol"],xl:i=>i%20==0?"D"+(Math.floor(i/NB)+1)+" "+hhmm(i):"",sep:[{i:NB,l:"dia 2"},{i:2*NB,l:"dia 3"}],ov:[...svs.map(a=>({a,c:OR,w:3})),{a:A1.v,c:VI,w:2.2,d:"7 5"},{a:A2.v,c:PK,w:2.2,d:"7 5"}],mk:mk2,al:"Três pregões com VWAP de sessão e ancorada"})+legend(mk2)+`<div class="lg" style="margin-top:8px"><span><i style="background:${OR}"></i>VWAP de sessão</span><span><i style="background:${VI}"></i>AVWAP do fundo do dia 1</span><span><i style="background:${PK}"></i>AVWAP do gap do dia 2</span></div>`})();
+
+/* ---- estratégias ---- */
+(function(){
+ const pick=(s0,gen,fn)=>{for(let s=s0;s<s0+120;s++){const D=gen(s),W=VW(D,0,D.n-1),i=fn(D,W);if(i!=null)return{D,W,i}}return null};
+ const avg=(f,i,n)=>{let s=0;for(let k=i-n;k<i;k++)s+=f(k);return s/n};
+ const tr=(D,i,l,st,tg)=>{for(let k=i+1;k<D.n;k++){const hs=l>0?D.L[k]<=st:D.H[k]>=st,ht=l>0?D.H[k]>=tg:D.L[k]<=tg,en=D.O[i+1];if(hs)return{k,res:l*(st-en),w:"stop"};if(ht)return{k,res:l*(tg-en),w:"alvo"}}return{k:D.n-1,res:l*(D.C[D.n-1]-D.O[i+1]),w:"fim do dia"}};
+ function ex(id,P,f){if(!P){$(id).innerHTML="<p class='cap'>Nenhum dia gerado atendeu a essa regra. Use o laboratório da seção 3.</p>";return}
+  const{D,W,i}=P,[l,st,tg0,x,more,o]=f(D,W,i),en=D.O[i+1],tg=typeof tg0=="function"?tg0(en):tg0,T=tr(D,i,l,st,tg),
+  mk=[{t:l>0?"buy":"sell",top:l<0,i,x:x+" Entrada na abertura do candle seguinte."}].concat(more||[],[{t:"info",top:l>0,i:T.k,x:`Saída por ${T.w}: ${fmt(T.res)} pts brutos (R$ ${fmt(T.res*PT,2)} com 1 contrato de WIN). Um exemplo isolado não prova nada; o stop é checado antes do alvo no mesmo candle.`}]);
+  $(id).innerHTML=dayChart(D,Object.assign({mk,lv:[{v:st,l:"stop",c:"#E5342A",from:i+1,dash:1,p:l>0?"d":""},{v:tg,l:"alvo",c:"#00A88F",from:i+1,dash:1,p:l<0?"d":""}]},o||{}))+legend(mk)}
+ ex("e-pb",pick(40,s=>day("tend",s,128000,1),(D,W)=>{for(let i=10;i<NB-8;i++)if(W.v[i]>W.v[i-5]&&D.C[i-1]>W.v[i-1]&&D.C[i-2]>W.v[i-2]&&D.L[i]<=W.v[i]+.1*W.sd[i]&&D.C[i]>D.O[i]&&D.C[i]>W.v[i]&&D.O[i+1]>W.v[i])return i;return null}),
+  (D,W,i)=>{const st=D.L[i]-5;return[1,st,en=>en+2*(en-st),"Mínima toca o VWAP em dia de alta e o candle fecha de alta acima dele, depois de dois fechamentos acima. Stop abaixo da mínima do candle, alvo de 2R."]});
+ ex("e-rm",pick(5,s=>day("lat",s,128000,1),(D,W)=>{for(let i=10;i<NB-8;i++){if(Math.abs(W.v[i]-W.v[i-8])>.6*W.sd[i])continue;if((D.C[i-1]<W.v[i-1]-2*W.sd[i-1]&&D.C[i]>=W.v[i]-2*W.sd[i])||(D.C[i-1]>W.v[i-1]+2*W.sd[i-1]&&D.C[i]<=W.v[i]+2*W.sd[i]))return i}return null}),
+  (D,W,i)=>{const l=D.C[i-1]<W.v[i-1]?1:-1;return[l,W.v[i]-l*3*W.sd[i],W.v[i],`Fechamento volta para dentro da banda ${l>0?"inferior":"superior"} de 2σ em dia lateral (VWAP plano). Stop 1σ além da banda, alvo no VWAP.`]});
+ const comp=s=>{const a=day("lat",s,128000,1),b=day("tend",s+500,a.C[25],1),off=a.C[25]-b.C[25],D={O:[],H:[],L:[],C:[],V:[],n:NB};for(let i=0;i<NB;i++){const S=i<26?a:b,o=i<26?0:off,m=i>=26&&i<29?2.2:1;D.O.push(S.O[i]+o);D.H.push(S.H[i]+o);D.L.push(S.L[i]+o);D.C.push(S.C[i]+o);D.V.push(Math.round(S.V[i]*m))}return D};
+ const hi8=(D,k)=>{let h=0;for(let q=k-8;q<k;q++)h=Math.max(h,D.H[q]);return h};
+ ex("e-rp",pick(60,comp,(D,W)=>{for(let i=14;i<NB-8;i++)if(D.C[i]>hi8(D,i)&&D.C[i]>W.v[i]+W.sd[i]&&D.C[i]>D.O[i]&&D.H[i]-D.L[i]>1.3*avg(k=>D.H[k]-D.L[k],i,8)&&D.V[i]>1.3*avg(k=>D.V[k],i,6))return i;return null}),
+  (D,W,i)=>{const st=Math.max(D.L[i]-5,W.v[i]),m=[];let f=null;for(let k=12;k<i&&f==null;k++)if(D.C[k]>hi8(D,k)&&D.C[k]>W.v[k]&&D.V[k]<.9*avg(q=>D.V[q],k,6))f=k;
+   if(f!=null)m.push({t:"avoid",top:1,i:f,x:"Rompimento da máxima sem volume: sem expansão, tende a ser falso e a voltar ao VWAP."});
+   return[1,st,en=>en+2*(en-st),"Fechamento acima da máxima das 8 barras anteriores e de VWAP + 1σ, com amplitude e volume pelo menos 30% acima da média recente. Stop no mais próximo entre a mínima do candle e o VWAP; alvo de 2R.",m,{zn:[{a:i-8,b:i-1,c:"#FF9A1F"}]}]})})();
+
+/* ---- atraso à tarde ---- */
+(function(){let GS=61;
+ const rollV=(D,N)=>D.C.map((_,i)=>{let a=0,b=0;for(let k=Math.max(0,i-N+1);k<=i;k++){a+=(D.H[k]+D.L[k]+D.C[k])/3*D.V[k];b+=D.V[k]}return a/b});
+ const decV=(D,h)=>{const al=1-Math.pow(.5,1/h);let a=0,b=0;return D.C.map((_,i)=>{a=a*(1-al)+(D.H[i]+D.L[i]+D.C[i])/3*D.V[i]*al;b=b*(1-al)+D.V[i]*al;return a/b})};
+ const GM=[["Sessão (acumulada)",OR,""],["Ancorada na tarde",PK,"7 5"],["Janela móvel","#00A88F",""],["Decaimento por volume","#1565E0","4 4"]];
+ function g(){const t=$("gt").value,D=day(t=="tendb"?"tend":t,GS,128000,t=="tendb"?-1:1),W=VW(D,0,D.n-1),an=+$("ga").value,N=+$("gn").value,h=+$("gh").value;
+  $("gav").textContent=hhmm(an);$("gnv").textContent=N;$("ghv").textContent=h;
+  const L=[W.v,VW(D,an,D.n-1).v,rollV(D,N),decV(D,h)],ov=L.map((a,k)=>({a,c:GM[k][1],w:k?2.4:3,d:GM[k][2]}));
+  const rows=L.map((a,k)=>{let da=0,sl=0,sc=0,cr=0,n=0;for(let i=30;i<NB;i++){da+=Math.abs(D.C[i]-a[i]);sl+=Math.abs(a[i]-a[i-3]);sc+=Math.abs(D.C[i]-D.C[i-3]);if((D.C[i]>a[i])!=(D.C[i-1]>a[i-1]))cr++;n++}
+   return`<tr><td><i style="display:inline-block;width:20px;height:4px;border-radius:2px;margin-right:8px;vertical-align:middle;background:${GM[k][1]}"></i><b>${GM[k][0]}</b></td><td>${fmt(da/n)}</td><td>${Math.round(100*sl/sc)}%</td><td>${cr}</td></tr>`}).join("");
+  $("g-tb").innerHTML=`<thead><tr><th>Linha</th><th>Distância média ao fechamento (pts)</th><th>Responsividade (3 candles)</th><th>Cruzamentos após 14h</th></tr></thead><tbody>${rows}</tbody>`;
+  $("g-ch").innerHTML=chart(D,{a:0,b:NB-1,panels:["vol"],xl:hhmm,ov,zn:[{a:24,b:NB-1,c:OR}],al:"Comparação de VWAPs na tarde"})+`<div class="lg" style="margin-top:8px">${GM.map(m=>`<span><i style="background:${m[1]}"></i>${m[0]}</span>`).join("")}<span><em style="background:#FFF0D1"></em>tarde (a partir de 13h)</span></div>`;
+  const p=i=>fmt(100*D.V[i]/D.V.slice(0,i+1).reduce((x,y)=>x+y,0),1);
+  $("g-st").innerHTML=`<div><b>${p(6)}%</b>peso do candle das ${hhmm(6)} no VWAP de sessão</div><div><b>${p(36)}%</b>peso do candle das ${hhmm(36)} no VWAP de sessão</div>`}
+ ["gt","ga","gn","gh"].forEach(i=>$(i).addEventListener("input",g));$("gnew").onclick=()=>{GS+=7;g()};g()})();
+
+/* ---- simulador intradiário ---- */
+(function(){
+ const T4=["tend","lat","rev","rand"],NM={tend:"tendência",lat:"lateral",rev:"reversão no meio do dia",rand:"passeio aleatório"},S={sd:300};
+ const cost=()=>Math.max(0,+$("sc").value||0),z=i=>S.W.sd[i]>0?(S.D.C[i]-S.W.v[i])/S.W.sd[i]:0;
+ function stop(){clearInterval(S.tm);S.tm=null;$("sauto").textContent="▶ Auto"}
+ function nova(){stop();S.sd+=11;const o=$("st").value,ty=o=="x"?T4[S.sd%4]:o.replace("tendb","tend");
+  Object.assign(S,{ty,hid:o=="x",D:day(ty,S.sd,128000,o=="tendb"?-1:(S.sd%2?1:-1)),c:8,pos:0,en:0,re:0,nt:0,an:null,A:null,ah:0,mk:[],fin:false});S.W=VW(S.D,0,NB-1);draw()}
+ function close(p){S.re+=S.pos*(p-S.en)-cost();S.nt++;S.mk.push({t:"info",top:S.pos>0,i:S.c,x:`Saída a ${fmt(p)}: ${fmt(S.pos*(p-S.en))} pts brutos, antes do custo.`});S.pos=0}
+ function act(s){if(S.fin)return;const c=S.c,p=S.D.C[c];if(s==0){if(S.pos)close(p)}else if(S.pos!=s){if(S.pos)close(p);S.pos=s;S.en=p;S.mk.push({t:s>0?"buy":"sell",top:s<0,i:c,x:`a ${fmt(p)}, a ${f1(z(c))} σ do VWAP.`})}draw()}
+ function go(n){if(S.fin)return;S.c=Math.min(NB-1,S.c+n);if(S.c==NB-1){if(S.pos)close(S.D.C[S.c]);S.fin=true;stop()}draw()}
+ function anc(m){if(S.fin)return;const D=S.D,c=S.c;let i=c;if(m=="lo")for(let k=0;k<=c;k++)if(D.L[k]<D.L[i])i=k;if(m=="hi")for(let k=0;k<=c;k++)if(D.H[k]>D.H[i])i=k;
+  if(m=="no"){S.an=null;S.A=null}else{S.an=i;S.ah=m=="hi";S.A=VW(D,i,NB-1)}draw()}
+ function draw(){const D=S.D,W=S.W,c=S.c,b1=bands(W,1),b2=bands(W,2),cu=a=>a.map((v,i)=>i<=c?v:null),
+  X=Object.assign({},D,{H:D.H.map((v,i)=>i<=c?v:D.C[c]),L:D.L.map((v,i)=>i<=c?v:D.C[c]),V:D.V.map((v,i)=>i<=c?v:0)}),
+  ov=[{a:cu(W.v),c:OR,w:3}];if(S.A)ov.push({a:cu(S.A.v),c:PK,w:2.4,d:"7 5"});
+  const mk=S.mk.concat(S.an==null?[]:[{t:"info",top:S.ah,i:S.an,x:"Âncora do AVWAP: preço médio pago, em volume, desde esta barra."}]);
+  $("sch").innerHTML=chart(X,{a:0,b:NB-1,hide:c,panels:["vol"],xl:hhmm,ov,fl:[{u:cu(b2.u),l:cu(b2.l),c:VI,op:.05},{u:cu(b1.u),l:cu(b1.l),c:VI,op:.08}],mk,al:"Simulador de pregão com VWAP"})+`<div class="lg" style="margin-top:8px"><span><i style="background:${OR}"></i>VWAP</span><span><i style="background:${PK}"></i>AVWAP</span><span><i style="background:${VI}"></i>bandas ±1σ e ±2σ</span></div>`+legend(mk);
+  const op=S.pos*(D.C[c]-S.en),A=S.A?D.C[c]-S.A.v[c]:null,sg=v=>(v>=0?"+":"")+fmt(v);
+  $("ss").innerHTML=`<div><b>${hhmm(c)}</b>candle ${c+1} de ${NB}</div><div><b>${f1(W.v[c])}</b>VWAP · ${f1(z(c))} σ</div><div><b>${A==null?"–":f1(S.A.v[c])}</b>${A==null?"sem âncora":"AVWAP · "+sg(A)+" pts"}</div><div><b>${S.pos?(S.pos>0?"Comprado":"Vendido"):"Zerado"}</b>${S.pos?"a "+fmt(S.en)+" · aberto "+sg(op)+" pts":"sem posição"}</div><div><b style="color:${S.re>=0?"#00A88F":"#E5342A"}">${sg(S.re)}</b>resultado líquido (pts) · ${S.nt} operações</div>`;
+  $("sm").textContent=S.fin?`Pregão encerrado: ${sg(S.re)} pts líquidos (R$ ${fmt(S.re*PT,2)} com 1 contrato de WIN, R$ 0,20 por ponto). Tipo do dia: ${NM[S.ty]}. Dados sintéticos: o resultado ilustra o processo, não indica desempenho real.`:S.hid?"Tipo do dia oculto até o fim do pregão.":"Tipo do dia: "+NM[S.ty]+".";
+  document.querySelectorAll("#simulador button.act").forEach(b=>b.disabled=S.fin)}
+ $("s1").onclick=()=>go(1);$("s5").onclick=()=>go(5);$("snew").onclick=nova;$("st").onchange=nova;
+ $("sauto").onclick=()=>{if(S.fin)return;if(S.tm){stop()}else{S.tm=setInterval(()=>go(1),700);$("sauto").textContent="⏸ Pausar"}};
+ $("sb").onclick=()=>act(1);$("ss2").onclick=()=>act(-1);$("sz").onclick=()=>act(0);
+ $("sa0").onclick=()=>anc("now");$("sa1").onclick=()=>anc("lo");$("sa2").onclick=()=>anc("hi");$("sa3").onclick=()=>anc("no");nova()})();
+
+/* ---- experimento ---- */
+const TY=["tend","lat","rev","rand"],TN={tend:"Tendência",lat:"Lateral",rev:"Reversão",rand:"Passeio aleatório"};
+const DAYS=Array.from({length:60},(_,k)=>{const ty=TY[k%4],dir=Math.floor(k/4)%2?1:-1,D=day(ty,100+k,128000,dir);return{ty,D,W:VW(D,0,D.n-1)}});
+function stCross(D,W){const T=[];let pos=0,en=0;for(let t=8;t<D.n;t++){const s=Math.sign(D.C[t]-W.v[t]);if(pos==0){if(s!=0){pos=s;en=D.C[t]}}else if(s!=0&&s!=pos){T.push(pos*(D.C[t]-en));pos=s;en=D.C[t]}}if(pos!=0)T.push(pos*(D.C[D.n-1]-en));return T}
+function stRev(D,W,k){const T=[];let pos=0,en=0,stp=0;for(let t=8;t<D.n;t++){const up=W.v[t]+k*W.sd[t],lo=W.v[t]-k*W.sd[t];
+ if(pos!=0){const hit=pos>0?D.C[t]>=W.v[t]:D.C[t]<=W.v[t],sh=pos>0?D.C[t]<=stp:D.C[t]>=stp;if(hit||sh||t==D.n-1){T.push(pos*(D.C[t]-en));pos=0}}
+ if(pos==0&&t<D.n-1&&W.sd[t]>0){const pu=W.v[t-1]+k*W.sd[t-1],pl=W.v[t-1]-k*W.sd[t-1];if(D.C[t-1]<pl&&D.C[t]>=lo){pos=1;en=D.C[t];stp=lo-W.sd[t]}else if(D.C[t-1]>pu&&D.C[t]<=up){pos=-1;en=D.C[t];stp=up+W.sd[t]}}}
+ if(pos!=0)T.push(pos*(D.C[D.n-1]-en));return T}
+function exper(){const c=+$("xc").value,k=+$("xk").value;$("xcv").textContent=c;
+ const R=DAYS.map(d=>({ty:d.ty,a:stCross(d.D,d.W),b:stRev(d.D,d.W,k)}));
+ const agg=(sel,ty)=>{const q=R.filter(x=>!ty||x.ty==ty).flatMap(sel);return{n:q.length,g:q.reduce((s,v)=>s+v,0),nt:q.reduce((s,v)=>s+v-c,0)}};
+ const row=(ty,lbl)=>{const A=agg(x=>x.a,ty),B=agg(x=>x.b,ty);return`<tr><td><b>${lbl}</b></td><td>${A.n}</td><td>${fmt(A.g)}</td><td style="color:${A.nt>=0?"#00A88F":"#E5342A"}"><b>${fmt(A.nt)}</b></td><td>${B.n}</td><td>${fmt(B.g)}</td><td style="color:${B.nt>=0?"#00A88F":"#E5342A"}"><b>${fmt(B.nt)}</b></td></tr>`};
+ $("xtb").innerHTML=`<thead><tr><th>Tipo de dia (15 dias cada)</th><th>Cruzamento: operações</th><th>Bruto (pts)</th><th>Líquido (pts)</th><th>Reversão: operações</th><th>Bruto (pts)</th><th>Líquido (pts)</th></tr></thead><tbody>${TY.map(t=>row(t,TN[t])).join("")}${row(null,"Todos os 60 dias")}</tbody>`;
+ const eq=sel=>{let s=0;return R.map(x=>{s+=sel(x).reduce((u,v)=>u+v-c,0);return s})},e1=eq(x=>x.a),e2=eq(x=>x.b),all=[0,...e1,...e2],mn=Math.min(...all),mx=Math.max(...all),Y=v=>20+(mx-v)/(mx-mn||1)*200,X=i=>60+i*(920/59);
+ const pl=a=>a.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("");
+ let g=`<line x1="60" x2="980" y1="${Y(0)}" y2="${Y(0)}" stroke="#B9B0E8"/><text x="54" y="${Y(0)+4}" font-size="12" text-anchor="end" fill="#4B4A6B">0</text><text x="54" y="${Y(mx)+4}" font-size="12" text-anchor="end" fill="#4B4A6B">${fmt(mx)}</text><text x="54" y="${Y(mn)+4}" font-size="12" text-anchor="end" fill="#4B4A6B">${fmt(mn)}</text>`;
+ g+=`<path d="${pl(e1)}" fill="none" stroke="#5B21FF" stroke-width="2.8"/><path d="${pl(e2)}" fill="none" stroke="#FF2D8F" stroke-width="2.8"/><text x="60" y="244" font-size="12" fill="#4B4A6B">dia 1</text><text x="980" y="244" font-size="12" text-anchor="end" fill="#4B4A6B">dia 60</text>`;
+ $("xeq").innerHTML=`<div class="lg"><span><i style="background:#5B21FF"></i>Cruzamento (resultado líquido acumulado, pontos)</span><span><i style="background:#FF2D8F"></i>Reversão nas bandas</span></div><svg viewBox="0 0 1000 256" role="img" aria-label="Curva de resultado líquido acumulado">${g}</svg>`}
+$("xc").addEventListener("input",exper);$("xk").addEventListener("input",exper);exper();
+
+/* ---- confluência: VWAP + MACD + Bollinger + ATR ---- */
+(function(){
+ const ind=D=>Object.assign({},D,IND(D.O.map((o,i)=>({o,h:D.H[i],l:D.L[i],c:D.C[i]}))));
+ function sgs(D,W,E){const o=[],v=W.v;let last=-9;for(let i=20;i<NB-2;i++){if(i-last<5)continue;const sd=W.sd[i];let l=0;
+  if(v[i]>v[i-5]&&D.C[i-1]>v[i-1]&&D.C[i-2]>v[i-2]&&D.L[i]<=v[i]+.5*sd&&D.C[i]>D.O[i]&&D.C[i]>v[i])l=1;
+  else if(v[i]<v[i-5]&&D.C[i-1]<v[i-1]&&D.C[i-2]<v[i-2]&&D.H[i]>=v[i]-.5*sd&&D.C[i]<D.O[i]&&D.C[i]<v[i])l=-1;
+  if(!l)continue;last=i;
+  o.push({i,l,mc:l>0?(E.mc[i]>0&&E.hs[i]>E.hs[i-1]):(E.mc[i]<0&&E.hs[i]<E.hs[i-1]),bb:pctRank(E.bw.slice(19,i),E.bw[i])>=.2})}return o}
+ const run=(E,s,a)=>{const en=E.O[s.i+1],d=Math.max(5,a?1.5*E.atr[s.i]:(s.l>0?en-(E.L[s.i]-5):(E.H[s.i]+5)-en));return sim(E,s.i,s.l,d,2)};
+ let CS=183;
+ function lab(){const t=$("ct").value,D=day(t=="tendb"?"tend":t,CS,128000,t=="tendb"?-1:1),W=VW(D,0,NB-1),E=ind(D),c=+$("cc").value,fm=$("cfm").checked,fb=$("cfb").checked,fa=$("cfa").checked;$("ccv").textContent=c;
+  const S=sgs(D,W,E),mk=[];let n=0,net=0;
+  S.forEach(s=>{const ok=(!fm||s.mc)&&(!fb||s.bb);
+   if(ok){const r=run(E,s,fa);n++;net+=r.res-c;if(mk.length<8){mk.push({t:s.l>0?"buy":"sell",top:s.l<0,i:s.i,x:`Pullback ao VWAP, dentro dos filtros ligados. Stop de ${fmt(Math.abs(r.en-r.st))} pts.`});mk.push({t:"info",top:s.l>0,i:r.k,x:`Saída por ${r.why}: ${fmt(r.res)} pts brutos.`})}}
+   else if(mk.length<8)mk.push({t:"avoid",top:s.l<0,i:s.i,x:`Filtrado: ${fm&&!s.mc?"MACD não confirma":"Bollinger em squeeze"}.`})});
+  const panels=[$("cpm").checked&&"macd",$("cpa").checked&&"atr"].filter(Boolean);
+  $("cch").innerHTML=chart(E,{a:0,b:NB-1,panels,xl:hhmm,bb:$("cpb").checked,ov:[{a:W.v,c:OR,w:3}],mk,al:"Laboratório de confluência"})+legend(mk);
+  $("cst").innerHTML=`<div><b>${S.length}</b>sinais do pullback puro</div><div><b>${n}</b>passaram nos filtros</div><div><b style="color:${net>=0?"#00A88F":"#E5342A"}">${fmt(net)}</b>resultado líquido (pts)</div><div><b>R$ ${fmt(net*PT,2)}</b>com 1 contrato de WIN</div>`}
+ ["ct","cc","cfm","cfb","cfa","cpb","cpm","cpa"].forEach(i=>$(i).addEventListener("input",lab));$("cnew").onclick=()=>{CS+=7;lab()};lab();
+ const VR=[["A. Pullback puro",0,0,0],["B. + MACD",1,0,0],["C. + MACD e stop em ATR",1,0,1],["D. + MACD, Bollinger e ATR",1,1,1]];let XC=null;
+ function cexp(){const c=+$("cx").value;$("cxv").textContent=c;
+  if(!XC)XC=DAYS.map(d=>{const E=ind(d.D);return{ty:d.ty,E,S:sgs(d.D,d.W,E)}});
+  const cell=(ty,v)=>{let n=0,net=0;XC.filter(x=>!ty||x.ty==ty).forEach(x=>x.S.forEach(s=>{if((v[1]&&!s.mc)||(v[2]&&!s.bb))return;n++;net+=run(x.E,s,v[3]).res-c}));return`<td>${n}</td><td style="color:${net>=0?"#00A88F":"#E5342A"}"><b>${fmt(net)}</b></td>`};
+  const row=(ty,l)=>`<tr><td><b>${l}</b></td>${VR.map(v=>cell(ty,v)).join("")}</tr>`;
+  $("ctb").innerHTML=`<thead><tr><th rowspan="2">Tipo de dia (15 cada)</th>${VR.map(v=>`<th colspan="2">${v[0]}</th>`).join("")}</tr><tr>${VR.map(()=>"<th>Oper.</th><th>Líquido (pts)</th>").join("")}</tr></thead><tbody>${["tend","lat","rev","rand"].map(t=>row(t,TN[t])).join("")}${row(null,"Todos os 60 dias")}</tbody>`}
+ $("cx").addEventListener("input",cexp);cexp();
+ function rk(){const r=calcWIN({cap:+$("rkc").value,pct:+$("rkp").value,stop:+$("rka").value*+$("rkk").value,taxas:+$("rkt").value,slip:+$("rks").value,R:2});
+  $("rko").innerHTML=`<div><b>${fmt(r.stop)} pts</b>stop, arredondado ao tick de 5</div><div><b>${fmt(r.q)}</b>contratos</div><div><b>R$ ${fmt(r.risco*r.q,2)}</b>risco se o stop for atingido, com custos (orçamento R$ ${fmt(r.orc,2)})</div><div><b>${Math.round(r.be*100)}%</b>acerto mínimo com alvo de 2R</div>`}
+ ["rkc","rkp","rka","rkk","rkt","rks"].forEach(i=>$(i).addEventListener("input",rk));rk();
+ checklist("ckv",["Regime classificado: VWAP inclinado com o preço de um lado, ou plano com cruzamentos","Passaram os primeiros 8 candles do dia","Volume real conferido (e não só volume de ticks)","Gatilho só com candle fechado","MACD e Bollinger com funções distintas, e não como confirmações repetidas","Stop em pontos definido antes da entrada e contratos calculados pelo risco","Custo e slippage incluídos na conta do alvo","Fim do dia: posição zerada, sem carregar o intradiário"])})();
+
+/* ---- quiz ---- */
+const QZ=[["Qual é a conta do VWAP?",["Média simples dos fechamentos do dia","Soma de (preço típico × volume) dividida pelo volume acumulado","EMA do volume com período 20"],1,"VWAP = Σ(TP × V) ÷ ΣV, acumulado desde a abertura da sessão."],
+["Por que o VWAP é pouco confiável nos primeiros candles do dia?",["Porque a B3 muda o volume na abertura","Porque tem poucos dados acumulados e fica colado no preço","Porque só funciona depois do meio-dia"],1,"No começo, ΣPV e ΣV têm poucos termos. O primeiro valor é o próprio preço típico."],
+["Um fechamento acima de +2σ do VWAP significa:",["Reversão garantida","Que o preço está longe do preço médio ponderado, sem garantia de reversão","Que o volume dobrou"],1,"Em tendência, o preço pode andar na banda por muito tempo. A banda mede distância, não previsão."],
+["No MT5, volume real zerado e volume de ticks preenchido indica que:",["O VWAP está errado por definição","O símbolo só entrega volume de ticks, uma aproximação do volume negociado","A corretora fechou o pregão"],1,"Em forex e CFDs o volume real costuma ser zero. Em bolsa, deve vir preenchido."],
+["Qual a crítica central ao VWAP como benchmark de execução?",["Não pode ser calculado em tempo real","Ignora o momento da execução e não mede bem o impacto de ordens grandes","Só vale para ações"],1,"Por isso muitas mesas também acompanham o preço de chegada (implementation shortfall)."],
+["O que o experimento de 60 dias deixa claro?",["Que o VWAP cria vantagem em todo regime","Que o resultado depende do regime e que estratégias de alto giro são sensíveis ao custo por operação","Que reversão sempre vence cruzamento"],1,"Os dias foram construídos por mim: a lição é a relação entre regime, número de operações e custo."],
+["Por que Bollinger e bandas do VWAP fora ao mesmo tempo não são duas confirmações independentes?",["Porque o VWAP não usa preço","Porque as duas medem o esticamento do mesmo preço em relação a uma média","Porque Bollinger só vale no gráfico diário"],1,"Janelas e pesos diferem, mas a informação de preço é a mesma: combiná-las não soma evidência independente."],
+["Qual o papel mais adequado do ATR ao lado do VWAP?",["Dar a direção da operação","Definir a distância do stop e o tamanho da posição","Substituir o volume no cálculo do VWAP"],1,"O ATR mede amplitude e não tem direção: serve de régua de risco."]];
+let sc=0;$("qz").innerHTML=QZ.map((q,n)=>`<div class="q" data-n="${n}"><b>${n+1}. ${q[0]}</b>${q[1].map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join("")}<p hidden></p></div>`).join("");
+document.querySelectorAll("#qz .q").forEach(el=>el.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(el.dataset.done)return;el.dataset.done=1;const q=QZ[+el.dataset.n],ok=+b.dataset.i==q[2];b.classList.add(ok?"c":"w");if(!ok)el.querySelectorAll("button")[q[2]].classList.add("c");else{sc++;$("qs").textContent=sc+"/"+QZ.length}const p=el.querySelector("p");p.hidden=false;p.textContent=(ok?"Correto. ":"Não foi dessa vez. ")+q[3]}));
+
+
+})();
 </script>
 </body>
 </html>
